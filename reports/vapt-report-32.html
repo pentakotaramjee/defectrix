@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity VAPT Report - Defectrix</title>
+    <!-- External dependencies removed for offline compatibility -->
+    <style>
+        :root {
+            --color-white: #FFFFFF;
+            --color-dark-gray: #1F2937;
+            --color-blue: #3B82F6;
+            --color-light-gray: #F3F4F6;
+            --color-border: #E5E7EB;
+        }
+        /* Base styles */
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Trebuchet MS', 'Verdana', sans-serif; }
+        .report-bg {
+            background-color: var(--color-white);
+            font-family: 'Trebuchet MS', 'Verdana', sans-serif;
+            color: var(--color-dark-gray);
+        }
+        /* Layout utilities */
+        .fixed { position: fixed; }
+        .top-0 { top: 0; }
+        .left-0 { left: 0; }
+        .w-full { width: 100%; }
+        .h-1 { height: 0.25rem; }
+        .min-h-screen { min-height: 100vh; }
+        .max-w-4xl { max-width: 56rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .p-4 { padding: 1rem; }
+        .sm\:p-12 { padding: 3rem; }
+        .sm\:p-16 { padding: 4rem; }
+        .sm\:p-24 { padding: 6rem; }
+        .sm\:p-32 { padding: 8rem; }
+        .pb-16 { padding-bottom: 4rem; }
+        .sm\:pb-32 { padding-bottom: 8rem; }
+        .pt-16 { padding-top: 4rem; }
+        .border-t { border-top-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-l-4 { border-left-width: 4px; }
+        .border-t-4 { border-top-width: 4px; }
+        .border-gray-300 { border-color: #d1d5db; }
+        .border-gray-300\/50 { border-color: rgba(209, 213, 219, 0.5); }
+        .border-blue-border { border-color: var(--color-blue); }
+        .border-blue-accent { border-color: var(--color-blue); }
+        .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+        .shadow-blue-500\/50 { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+        .shadow-blue-500\/10 { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.1); }
+        .shadow-orange-500\/30 { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.3); }
+        .shadow-orange-500\/50 { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5); }
+        /* Background colors */
+        .bg-blue-accent { background-color: var(--color-blue); }
+        .bg-gray-50 { background-color: #f9fafb; }
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .bg-gray-300 { background-color: #d1d5db; }
+        .bg-gray-700 { background-color: #374151; }
+        .bg-white { background-color: #ffffff; }
+        .bg-red-50 { background-color: #fef2f2; }
+        .bg-red-100 { background-color: #fee2e2; }
+        .bg-green-100 { background-color: #dcfce7; }
+        .blue-bg-light { background-color: rgba(59, 130, 246, 0.1); }
+        /* Text colors */
+        .text-white { color: #ffffff; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-800 { color: #1f2937; }
+        .text-blue-800 { color: #1e40af; }
+        .text-blue-accent { color: var(--color-blue); }
+        .blue-accent { color: var(--color-blue); }
+        .text-green-600 { color: #059669; }
+        .text-green-700 { color: #047857; }
+        .text-red-600 { color: #dc2626; }
+        .text-red-700 { color: #b91c1c; }
+        .text-yellow-600 { color: #d97706; }
+        /* Font weights */
+        .font-black { font-weight: 900; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-medium { font-weight: 500; }
+        .font-normal { font-weight: 400; }
+        .font-light { font-weight: 300; }
+        /* Font sizes */
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-5xl { font-size: 3rem; line-height: 1; }
+        .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+        .sm\:text-7xl { font-size: 4.5rem; line-height: 1; }
+        .lg\:text-8xl { font-size: 6rem; line-height: 1; }
+        /* Spacing */
+        .space-y-4 > * + * { margin-top: 1rem; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .space-y-8 > * + * { margin-top: 2rem; }
+        .space-y-10 > * + * { margin-top: 2.5rem; }
+        .space-y-12 > * + * { margin-top: 3rem; }
+        .space-y-16 > * + * { margin-top: 4rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-8 { gap: 2rem; }
+        .gap-10 { gap: 2.5rem; }
+        .sm\:gap-10 { gap: 2.5rem; }
+        .sm\:gap-6 { gap: 1.5rem; }
+        .sm\:gap-8 { gap: 2rem; }
+        .sm\:gap-10 { gap: 2.5rem; }
+        .lg\:gap-10 { gap: 2.5rem; }
+        /* Flexbox */
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .flex-col { flex-direction: column; }
+        .sm\:flex-row { flex-direction: row; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .flex-wrap { flex-wrap: wrap; }
+        /* Grid */
+        .grid { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        /* Positioning */
+        .order-1 { order: 1; }
+        .order-2 { order: 2; }
+        .order-3 { order: 3; }
+        .lg\:order-2 { order: 2; }
+        .lg\:order-3 { order: 3; }
+        /* Borders */
+        .border { border-width: 1px; }
+        .border-2 { border-width: 2px; }
+        .border-t { border-top-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-l-4 { border-left-width: 4px; }
+        .border-l-8 { border-left-width: 8px; }
+        .border-t-4 { border-top-width: 4px; }
+        .border-t-8 { border-top-width: 8px; }
+        .border-b-2 { border-bottom-width: 2px; }
+        .border-gray-300 { border-color: #d1d5db; }
+        .border-gray-300\/50 { border-color: rgba(209, 213, 219, 0.5); }
+        .border-gray-400 { border-color: #9ca3af; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-red-300 { border-color: #fca5a5; }
+        .border-red-500 { border-color: #ef4444; }
+        .border-green-500 { border-color: #10b981; }
+        .border-blue-border { border-color: var(--color-blue); }
+        .border-blue-accent { border-color: var(--color-blue); }
+        .border-orange-500 { border-color: #f97316; }
+        .divide-x > * + * { border-left-width: 1px; border-color: #d1d5db; }
+        .divide-gray-300 > * + * { border-color: #d1d5db; }
+        .rounded { border-radius: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-t-md { border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; }
+        .rounded-l-md { border-bottom-left-radius: 0.375rem; border-top-left-radius: 0.375rem; }
+        .rounded-r-md { border-bottom-right-radius: 0.375rem; border-top-right-radius: 0.375rem; }
+        /* Widths */
+        .w-full { width: 100%; }
+        .w-1\/4 { width: 25%; }
+        .w-3\/4 { width: 75%; }
+        .w-1\/5 { width: 20%; }
+        .w-4\/5 { width: 80%; }
+        .w-20 { width: 5rem; }
+        .md\:w-1\/4 { width: 25%; }
+        .md\:w-3\/4 { width: 75%; }
+        /* Heights */
+        .h-4 { height: 1rem; }
+        .h-8 { height: 2rem; }
+        .h-20 { height: 5rem; }
+        .h-full { height: 100%; }
+        /* Margins */
+        .m-0 { margin: 0; }
+        .mt-8 { margin-top: 2rem; }
+        .mt-10 { margin-top: 2.5rem; }
+        .mt-12 { margin-top: 3rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mb-16 { margin-bottom: 4rem; }
+        .sm\:mb-16 { margin-bottom: 4rem; }
+        .sm\:mb-24 { margin-bottom: 6rem; }
+        .sm\:mt-8 { margin-top: 2rem; }
+        .sm\:mt-12 { margin-top: 3rem; }
+        .sm\:mt-16 { margin-top: 4rem; }
+        .sm\:mt-8 { margin-top: 2rem; }
+        /* Padding */
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        .p-10 { padding: 2.5rem; }
+        .sm\:p-6 { padding: 1.5rem; }
+        .sm\:p-8 { padding: 2rem; }
+        .sm\:p-10 { padding: 2.5rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .px-8 { padding-left: 2rem; padding-right: 2rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .pb-2 { padding-bottom: 0.5rem; }
+        .pb-4 { padding-bottom: 1rem; }
+        .pt-6 { padding-top: 1.5rem; }
+        .pt-8 { padding-top: 2rem; }
+        .pl-4 { padding-left: 1rem; }
+        /* Text alignment */
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .sm\:text-right { text-align: right; }
+        /* Text transformation */
+        .uppercase { text-transform: uppercase; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        .tracking-widest { letter-spacing: 0.1em; }
+        .tracking-\[0\.3em\] { letter-spacing: 0.3em; }
+        .tracking-\[0\.4em\] { letter-spacing: 0.4em; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        /* Lists */
+        .list-disc { list-style-type: disc; }
+        .list-inside { list-style-position: inside; }
+        .list-none { list-style-type: none; }
+        /* Overflow */
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        /* Object fit */
+        .object-contain { object-fit: contain; }
+        /* Max width/height */
+        .max-w-full { max-width: 100%; }
+        .max-h-16 { max-height: 4rem; }
+        .max-w-40 { max-width: 10rem; }
+        .h-auto { height: auto; }
+        /* Tables */
+        .border-collapse { border-collapse: collapse; }
+        .table { display: table; }
+        .thead { display: table-header-group; }
+        .tbody { display: table-row-group; }
+        .tr { display: table-row; }
+        .th { display: table-cell; font-weight: 600; text-align: left; }
+        .td { display: table-cell; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        /* Visibility */
+        .hidden { display: none; }
+        .block { display: block; }
+        /* Responsive visibility */
+        @media (min-width: 640px) {
+            .sm\:block { display: block; }
+            .sm\:text-right { text-align: right; }
+        }
+        @media (min-width: 1024px) {
+            .lg\:block { display: block; }
+        }
+        /* Transitions */
+        .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .duration-150 { transition-duration: 150ms; }
+        .duration-300 { transition-duration: 300ms; }
+        /* Hover effects */
+        .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
+        .hover\:shadow-blue-500\/30:hover { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.3); }
+        /* Page breaks */
+        .page-break-after { page-break-after: always; }
+        .page-break-before { page-break-before: always; }
+        /* Severity classes */
+        .severity-critical {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: var(--color-white);
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+            border: 2px solid #EF4444;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .severity-high {
+            background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+            color: var(--color-white);
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+            border: 2px solid #F97316;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .severity-medium {
+            background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%);
+            color: var(--color-dark-gray);
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(250, 204, 21, 0.3);
+            border: 2px solid #FACC15;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .severity-low {
+            background: linear-gradient(135deg, #A1A1AA 0%, #71717A 100%);
+            color: var(--color-white);
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(161, 161, 170, 0.3);
+            border: 2px solid #A1A1AA;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .severity-info {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: var(--color-white);
+            font-weight: 900;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+            border: 2px solid #10B981;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        /* Section header */
+        .section-header {
+            border-bottom: 3px solid var(--color-blue);
+            padding-bottom: 0.5rem;
+            color: var(--color-dark-gray);
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        @media (min-width: 768px) {
+            .section-header { font-size: 1.75rem; }
+        }
+        /* Professional status badges */
+        /* Compact professional status badges for report layout */
+        .status-open {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #EF4444;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            font-size: 0.75rem;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .status-closed {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #10B981;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            font-size: 0.75rem;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        /* Professional card styling */
+        .professional-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .professional-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-blue), #2563eb, #3b82f6);
+        }
+        .professional-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.1);
+        }
+        /* Enhanced border highlighters */
+        .border-highlight-critical {
+            border-left: 6px solid #EF4444;
+            box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.1), 0 0 20px rgba(239, 68, 68, 0.1);
+        }
+        .border-highlight-high {
+            border-left: 6px solid #F97316;
+            box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.1), 0 0 20px rgba(249, 115, 22, 0.1);
+        }
+        .border-highlight-medium {
+            border-left: 6px solid #FACC15;
+            box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.1), 0 0 20px rgba(250, 204, 21, 0.1);
+        }
+        .border-highlight-low {
+            border-left: 6px solid #A1A1AA;
+            box-shadow: inset 0 0 0 1px rgba(161, 161, 170, 0.1), 0 0 20px rgba(161, 161, 170, 0.1);
+        }
+        .border-highlight-info {
+            border-left: 6px solid #10B981;
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.1), 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+        /* Detailed observation */
+        .detailed-observation { margin-bottom: 2rem; }
+        /* Risk bar */
+        .risk-bar-critical { background-color: #EF4444; }
+        .risk-bar-high { background-color: #F97316; }
+        .risk-bar-medium { background-color: #FACC15; }
+        .risk-bar-low { background-color: #A1A1AA; }
+        .risk-bar-info { background-color: #10B981; }
+        /* Status classes */
+        .bg-green-100 { background-color: #DCFCE7; }
+        .bg-red-100 { background-color: #FEE2E2; }
+        .text-green-700 { color: #047857; }
+        .text-red-700 { color: #B91C1C; }
+        .border-green-500 { border-color: #10B981; }
+        .border-red-500 { border-color: #EF4444; }
+        /* Severity border classes */
+        .border-red-500 { border-color: #ef4444; }
+        .border-orange-500 { border-color: #f97316; }
+        .border-yellow-500 { border-color: #facc15; }
+        .border-blue-500 { border-color: #3b82f6; }
+        .border-gray-500 { border-color: #6b7280; }
+        /* Code element */
+        code { font-family: 'Roboto Mono', 'Courier New', monospace; background-color: #f3f4f6; padding: 0.125rem 0.25rem; border-radius: 0.25rem; font-size: 0.875rem; }
+        /* Inline block */
+        .inline-block { display: inline-block; }
+        /* Font mono */
+        .font-mono { font-family: 'Roboto Mono', 'Courier New', monospace; }
+        /* Signature display */
+        .max-h-16 { max-height: 4rem; }
+        .max-w-40 { max-width: 10rem; }
+        .object-contain { object-fit: contain; }
+        /* Footer */
+        .bottom-0 { bottom: 0; }
+        .z-50 { z-index: 50; }
+        /* Print styles */
+        @media print {
+            .page-break-after { page-break-after: always; }
+            .page-break-before { page-break-before: always; }
+        }
+    </style>
+</head>
+<body class="report-bg min-h-screen">
+    <div class="fixed top-0 left-0 w-full h-1 bg-blue-accent shadow-lg shadow-blue-500/50 z-50"></div>
+    <div class="max-w-4xl mx-auto p-4 sm:p-8 space-y-8 sm:space-y-12">
+        <header class="h-auto pb-16 sm:pb-32 pt-16 border-b border-gray-300/50 page-break-after">
+            <div class="flex justify-between items-center mb-16 sm:mb-24">
+                <h2 class="text-xs uppercase tracking-[0.3em] font-semibold text-gray-400">REPORT ID: 2025-VAPT-32</h2>
+                <div class="text-right">
+                    <span class="text-xl sm:text-3xl font-black blue-accent tracking-[0.4em]">D E F E C T R I X</span>
+                    <p class="text-xs sm:text-sm text-gray-500 tracking-wider">CYBERSECURITY INTELLIGENCE PLATFORM</p>
+                </div>
+            </div>
+            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black mb-0 tracking-tight text-gray-700 text-center">Absa kenya</h1>
+            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black mb-10 sm:mb-16 tracking-tight blue-accent text-center">VAPT REPORT</h1>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-10 text-lg font-normal border-t-2 blue-border pt-6">
+                <div>
+                    <p class="text-gray-500 uppercase tracking-wider mb-1 text-sm">Target Application</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-gray-800">absa	 - Branch Portal</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 uppercase tracking-wider mb-1 text-sm">Client Organization</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-gray-800">Absa kenya</p>
+                </div>
+                <div>
+                    <p class="text-gray-500 uppercase tracking-wider mb-1 text-sm">Date Issued</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-gray-800">November 22, 2025</p>
+                </div>
+            </div>
+        </header>
+        <section class="mt-8 pt-8">
+            <h2 class="section-header">1.0 Document Attributes</h2>
+            <div class="bg-gray-100 rounded-lg p-4 sm:p-6 mt-6 sm:mt-8 border-l-4 blue-border shadow-xl shadow-blue-500/5">
+                <div class="grid grid-cols-2 md:grid-cols-5 divide-x divide-gray-300">
+                    <div class="flex flex-col pr-4 text-center py-2">
+                        <span class="text-xs uppercase text-gray-500">Version</span>
+                        <span class="text-xl sm:text-2xl font-black blue-accent">1.0.20251122</span>
+                    </div>
+                    <div class="flex flex-col px-4 text-center py-2">
+                        <span class="text-xs uppercase text-gray-500">Assessment Period</span>
+                        <span class="text-sm sm:text-base text-gray-700">Nov 22 – Nov 22, 2025</span>
+                    </div>
+                    <div class="flex flex-col px-4 text-center py-2">
+                        <span class="text-xs uppercase text-gray-500">Prepared By</span>
+                        <span class="text-sm sm:text-base text-gray-700">Ramjee P</span>
+                    </div>
+                    <div class="flex flex-col px-4 text-center py-2">
+                        <span class="text-xs uppercase text-gray-500">Reviewed By</span>
+                        <span class="text-sm sm:text-base text-gray-700">Surya Ganesh</span>
+                    </div>
+                    <div class="flex flex-col pl-4 text-center py-2">
+                        <span class="text-xs uppercase text-gray-500">Submitted To</span>
+                        <span class="text-sm sm:text-base text-gray-700">Absa kenya</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">2.0 Executive Summary</h2>
+            <div class="mt-8 space-y-8">
+                <div class="bg-gray-50 p-6 sm:p-10 rounded-lg shadow-2xl shadow-blue-500/5 border border-blue-border/20">
+                    <h3 class="text-2xl sm:text-3xl font-black text-gray-800 mb-4 sm:mb-6 border-b border-gray-300 pb-2">Overall Risk Posture</h3>
+                    <div class="flex flex-col md:flex-row items-center md:space-x-12 space-y-8 md:space-y-0">
+                        <div class="w-full md:w-1/4 text-center">
+                            <p class="text-lg font-medium uppercase text-gray-500 tracking-wider">Final Risk Rating</p>
+                            <span class="inline-block px-8 py-2 sm:py-3 rounded-md font-extrabold text-2xl sm:text-3xl tracking-widest severity-medium mt-3 shadow-xl shadow-orange-500/50">Medium Risk</span>
+                        </div>
+                        <div class="w-full md:w-3/4">
+                            <p class="text-base sm:text-lg font-light italic mb-6 border-l-4 border-gray-400 pl-4 text-gray-700">"The application's overall risk posture is <span class="blue-accent font-black">Medium Risk</span>. Moderate security issues identified that should be addressed in the next development cycle."</p>
+                            <div class="h-4 bg-gray-300 rounded-lg overflow-hidden shadow-inner">
+                                <div class="h-full severity-medium" style="width: 50%;"></div>
+                            </div>
+                            <div class="flex justify-between text-sm mt-2 text-gray-500 font-semibold">
+                                <span>SAFE</span>
+                                <span>LOW</span>
+                                <span>MEDIUM</span>
+                                <span class="font-bold blue-accent">50% (Medium Risk)</span>
+                                <span>CRITICAL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                    <div class="blue-bg-light p-6 rounded-lg border border-blue-border/50">
+                        <h4 class="text-xl font-bold blue-accent mb-3 tracking-wide">Scope & Approach</h4>
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li class="flex items-center"><span class="mr-3 font-black text-gray-500">TARGET:</span> <span>absa	 - Branch Portal</span></li>
+                            <li class="flex items-center"><span class="mr-3 font-black text-gray-500">METHODOLOGY:</span> <span>Black Box Testing Methodology</span></li>
+                        </ul>
+                    </div>
+                    <div class="blue-bg-light p-6 rounded-lg border border-blue-border/50">
+                        <h4 class="text-xl font-bold blue-accent mb-3 tracking-wide">Key Highlights</h4>
+                        <ul class="space-y-3 text-sm text-gray-700">
+                            <li class="flex items-center"><span class="mr-3 text-green-600 font-black">? FULL SCOPE:</span> <span>Assessment Completed</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-red-600 font-black">? HIGH IMPACT:</span> <span>1 High Severity Issues Found</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-yellow-600 font-black">? FLAW TYPE:</span> <span>Injection & Authorization Flaws</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">3.0 Auditing Scope & Timeframe</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10 mt-6 sm:mt-8">
+                <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 shadow-xl">
+                    <h3 class="text-xl font-bold blue-accent mb-5">Auditing Scope</h3>
+                    <div class="space-y-3 font-semibold text-sm text-gray-700">
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">Client:</span> <span>Absa kenya</span></div>
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">Asset Type:</span> <span>Web Application</span></div>
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">Environment:</span> <span>DEVELOPMENT</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">URLs / IPs:</span> <code class="blue-accent text-sm">absa	 - Branch Portal</code></div>
+                    </div>
+                </div>
+                <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 shadow-xl">
+                    <h3 class="text-xl font-bold blue-accent mb-5">Project Timeframe</h3>
+                    <div class="space-y-3 font-semibold text-sm text-gray-700">
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">Start Date:</span> <span>November 22, 2025</span></div>
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">End Date:</span> <span>November 22, 2025</span></div>
+                        <div class="flex justify-between border-b border-gray-300 pb-2"><span class="text-gray-500">Total Days:</span> <span>1 Days</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Testers:</span> <span>Admin</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300 page-break-after">
+            <h2 class="section-header">4.0 Methodologies & Standards</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 mt-6 sm:mt-8">
+                <div class="bg-white p-4 rounded-md text-center border-t-8 blue-border shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">??</span>
+                    <p class="text-sm font-extrabold text-gray-800">OWASP</p>
+                    <p class="text-xs text-gray-500">Web App Project</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border-t-8 blue-border shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">PTES</p>
+                    <p class="text-xs text-gray-500">Execution Standard</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border-t-8 blue-border shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">OSSTMM</p>
+                    <p class="text-xs text-gray-500">Testing Manual</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border-t-8 blue-border shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">WSTG</p>
+                    <p class="text-xs text-gray-500">Security Guide</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border-t-8 blue-border shadow-xl hover:shadow-blue-500/30 transition duration-300 hidden sm:block lg:block">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">??</span>
+                    <p class="text-sm font-extrabold text-gray-800">NIST</p>
+                    <p class="text-xs text-gray-500">SP 800-115</p>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">5.0 Risk Ratings and Threat Level</h2>
+            <div class="mt-8 space-y-4">
+                <div class="flex flex-col sm:flex-row bg-gray-100 rounded-md shadow-lg border border-gray-300">
+                    <div class="w-full sm:w-1/5 py-4 px-6 font-black severity-critical rounded-t-md sm:rounded-l-md sm:rounded-t-none">CRITICAL</div>
+                    <div class="w-full sm:w-4/5 py-4 px-6 text-sm text-gray-700">**Immediate and Catastrophic** impact. Leads to full system compromise or complete data loss. *Ex: Remote Code Execution.*</div>
+                </div>
+                <div class="flex flex-col sm:flex-row bg-gray-100 rounded-md shadow-lg border border-gray-300">
+                    <div class="w-full sm:w-1/5 py-4 px-6 font-black severity-high rounded-t-md sm:rounded-l-md sm:rounded-t-none">HIGH</div>
+                    <div class="w-full sm:w-4/5 py-4 px-6 text-sm text-gray-700">**Significant CIA** impact. Allows unauthorized access to sensitive data, privilege escalation, or full system control. *Ex: SQL Injection, Broken Access Control.*</div>
+                </div>
+                <div class="flex flex-col sm:flex-row bg-gray-100 rounded-md shadow-lg border border-gray-300">
+                    <div class="w-full sm:w-1/5 py-4 px-6 font-black severity-medium rounded-t-md sm:rounded-l-md sm:rounded-t-none">MEDIUM</div>
+                    <div class="w-full sm:w-4/5 py-4 px-6 text-sm text-gray-700">**Moderate impact**. Requires specific conditions to be exploitable; minor operational disruption. *Ex: Stored XSS.*</div>
+                </div>
+                <div class="flex flex-col sm:flex-row bg-gray-100 rounded-md shadow-lg border border-gray-300">
+                    <div class="w-full sm:w-1/5 py-4 px-6 font-black severity-low rounded-t-md sm:rounded-l-md sm:rounded-t-none">LOW</div>
+                    <div class="w-full sm:w-4/5 py-4 px-6 text-sm text-gray-700">**Minor issue**. Suggests security hygiene improvement. Minimal direct risk. *Ex: Missing Security Headers.*</div>
+                </div>
+                <div class="flex flex-col sm:flex-row bg-gray-100 rounded-md shadow-lg border border-gray-300">
+                    <div class="w-full sm:w-1/5 py-4 px-6 font-black severity-info rounded-t-md sm:rounded-l-md sm:rounded-t-none">INFO</div>
+                    <div class="w-full sm:w-4/5 py-4 px-6 text-sm text-gray-700">**Observation/Best Practice**. A suggestion for future hardening or configuration improvement.</div>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300 page-break-after">
+            <h2 class="section-header">6.0 Vulnerability Summary</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10 mt-8">
+                <div class="bg-gray-100 p-6 sm:p-8 rounded-lg border-t-4 blue-border shadow-xl shadow-blue-500/10">
+                    <h3 class="text-xl font-black blue-accent mb-6">Findings by Severity</h3>
+                    <div class="space-y-6">
+                        <div class="flex items-center">
+                            <span class="w-20 text-right text-sm severity-critical px-2 py-1 rounded-l-md mr-4">CRITICAL (0)</span>
+                            <div class="w-full h-8 bg-gray-300 rounded-r-md overflow-hidden">
+                                <div class="h-full severity-critical" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-20 text-right text-sm severity-high px-2 py-1 rounded-l-md mr-4">HIGH (1)</span>
+                            <div class="w-full h-8 bg-gray-300 rounded-r-md overflow-hidden">
+                                <div class="h-full severity-high" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-20 text-right text-sm severity-medium px-2 py-1 rounded-l-md mr-4">MEDIUM (0)</span>
+                            <div class="w-full h-8 bg-gray-300 rounded-r-md overflow-hidden">
+                                <div class="h-full severity-medium" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-20 text-right text-sm severity-low px-2 py-1 rounded-l-md mr-4">LOW (0)</span>
+                            <div class="w-full h-8 bg-gray-300 rounded-r-md overflow-hidden">
+                                <div class="h-full severity-low" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-20 text-right text-sm severity-info px-2 py-1 rounded-l-md mr-4">INFO (0)</span>
+                            <div class="w-full h-8 bg-gray-300 rounded-r-md overflow-hidden">
+                                <div class="h-full severity-info" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-10 sm:mt-12">
+                <h3 class="text-xl font-black blue-accent mb-4">Summary of Findings</h3>
+                <table class="w-full text-left border-collapse rounded-md overflow-hidden shadow-xl text-sm">
+                    <thead class="bg-gray-700 text-white">
+                        <tr>
+                            <th class="p-3 sm:p-4">ID</th>
+                            <th class="p-3 sm:p-4">Vulnerability Name</th>
+                            <th class="p-3 sm:p-4 text-center">Severity</th>
+                            <th class="p-3 sm:p-4 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white text-gray-800">
+                        <tr class="border-b border-gray-300 hover:bg-gray-100 transition duration-150">
+<td class="p-3 sm:p-4 font-mono blue-accent">TP-002</td>
+<td class="p-3 sm:p-4 font-semibold">SQL Injection to bypass login</td>
+<td class="p-3 sm:p-4 text-center"><span class="px-4 py-1 text-xs font-black rounded-full severity-high">HIGH</span></td>
+<td class="p-3 sm:p-4 text-center"><span class="px-4 py-1 text-xs font-black rounded-full text-red-600 font-bold">OPEN</span></td>
+</tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">7.0 Detailed Observations</h2>
+            <div class="mt-8 space-y-12">
+                <div class="mb-8 ">
+<h2 class="text-2xl font-bold mb-6 pb-2 border-b-2 border-orange-500" style="color: #fb923c;">
+HIGH Severity Findings
+</h2>
+<div class="bg-gray-100 p-6 sm:p-10 rounded-xl detailed-observation border-highlight-high ">
+<div class="flex flex-col sm:flex-row justify-between items-start mb-6 pb-4 border-b border-gray-300">
+<h3 class="text-2xl sm:text-3xl font-extrabold blue-accent mb-2 sm:mb-0">TP-002: SQL Injection to bypass login</h3>
+<div class="flex flex-col items-start gap-2 mt-2 sm:mt-0">
+<span class="px-4 py-1 text-sm font-black rounded-full severity-high shadow-lg">HIGH</span>
+<span class="status-open mt-1">STATUS: OPEN</span>
+</div>
+</div>
+<div class="space-y-6 text-gray-700">
+<div>
+<h4 class="text-lg font-bold text-gray-800 mb-2 blue-accent">Affected Asset & Description</h4>
+<p class="text-sm font-mono bg-gray-50 p-3 rounded mb-4 border border-gray-300">
+<span class="blue-accent font-black">ASSET:</span> SQL Injection to bypass login
+</p>
+<p class="text-sm">SQL injection is a web security vulnerability that allows an attacker to interfere with the queries that an application makes to its database. It generally allows an attacker to view data that they are not normally able to retrieve. This might include data belonging to other users, or any other data that the application itself is able to access. In many cases, an attacker can modify or delete this data, causing persistent changes to the application's content or behavior. As part of this test case, both the username and password fields are injected with values which will alter the query to be executed in the database. The user will be able to view all the users retrieved from the database.
+</p>
+</div>
+<div>
+<h4 class="text-lg font-bold text-gray-800 mt-6 sm:mt-8 mb-2 blue-accent">Test Procedure</h4>
+<p class="text-sm">1.Ensure that Burp is correctly configured with your browser.<br>2.Turn on the Burp suite tool and configure the browser traffic.<br>3.Ensure ""Intercept is off"" in the Proxy ""Intercept"" tab.<br>4.Load the URL into the browser.<br>5.Return to Burp and ensure ""Intercept is on"" in the Proxy ""Intercept"" tab<br>6.Login into the application with valid user login credentials by clicking on ""Sign In"".<br>7.Record the Request and response to identify the login procedure. <br>8.The request will be captured in the Proxy ""Intercept"" tab.<br>9.The request parameters will be visible in the ""Params"" tab of the Request Window.<br>10. Modify the any parameters with the value ""("" ' or 1=1-- "", "" ') or '1'='1--"").<br>11. Click on Forward button in the burp window.<br>12. Verify the response in the Response tab.<br></p>
+</div>
+<div>
+<h4 class="text-lg font-bold text-gray-800 mt-6 sm:mt-8 mb-2 blue-accent">Impact</h4>
+<p class="text-sm">Unauthorized access, sensitive data exposure with major compliance violation</p>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-gray-300">
+<h4 class="text-lg font-bold text-gray-800 mb-4 blue-accent">Proof of Concept</h4>
+<p class="text-sm italic text-gray-500 mb-4">Testing completed with findings documented.</p>
+<div class="mt-4 space-y-4">
+<h5 class="text-sm font-semibold text-gray-700 mb-2">Evidence Screenshots:</h5>
+<div class="border border-red-300 rounded-lg p-3 bg-red-50">
+<p class="text-xs text-red-600">?? File not found: bbpsbouweb.png</p>
+<p class="text-xs text-gray-500">Path: C:\Users\ramje\Desktop\defecttracker-main\backend/uploads/vapt-pocs/1763819954167_bbpsbouweb.png</p>
+</div>
+</div>
+</div>
+<div class="mt-8 pt-6 border-t border-gray-300">
+<h4 class="text-lg font-bold text-gray-800 mb-2 blue-accent">Remediation Blueprint</h4>
+<ul class="list-disc list-inside space-y-3 text-sm ml-4">
+<li>Any input validation performed on the client side(UI/Browser) must also be validated at the server side.</li>
+</ul>
+<h4 class="text-lg font-bold text-gray-800 mt-6 sm:mt-8 mb-2 blue-accent">References</h4>
+<div class="flex flex-wrap gap-2 text-xs font-semibold">
+<span class="px-3 py-1 blue-bg-light rounded-full border border-blue-accent text-blue-800">OWASP A03:2021 - Injection</span>
+<span class="px-3 py-1 blue-bg-light rounded-full border border-blue-accent text-blue-800">CWE-89 - SQL Injection</span>
+</div>
+</div>
+</div>
+</div>
+
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">8.0 Cybersecurity Toolchain</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 mt-6 sm:mt-8">
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">??</span>
+                    <p class="text-sm font-extrabold text-gray-800">Burp Suite</p>
+                    <p class="text-xs text-gray-500">Proxy/Scanner</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">Nmap</p>
+                    <p class="text-xs text-gray-500">Port Enumeration</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">??</span>
+                    <p class="text-sm font-extrabold text-gray-800">Nessus</p>
+                    <p class="text-xs text-gray-500">Vulnerability Scanner</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">OWASP ZAP</p>
+                    <p class="text-xs text-gray-500">Community Scanner</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">Metasploit</p>
+                    <p class="text-xs text-gray-500">Exploitation Framework</p>
+                </div>
+                <div class="bg-white p-4 rounded-md text-center border border-gray-300 shadow-xl hover:shadow-blue-500/30 transition duration-300">
+                    <span class="text-3xl sm:text-4xl block mb-1 blue-accent">?</span>
+                    <p class="text-sm font-extrabold text-gray-800">Custom Scripts</p>
+                    <p class="text-xs text-gray-500">Targeted Automation</p>
+                </div>
+            </div>
+        </section>
+        <section class="mt-12 pt-12 border-t border-gray-300">
+            <h2 class="section-header">9.0 Report Sign-off & Acceptance</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 mt-8 p-6 sm:p-10 bg-gray-100 rounded-lg border-t-4 blue-border shadow-2xl shadow-blue-500/10">
+                <div class="flex flex-col items-center space-y-4 text-center">
+                    <p class="text-lg font-bold blue-accent border-b border-gray-400 pb-2 w-full">Prepared By (Lead Tester)</p>
+                    <div class="h-20 flex items-center justify-center w-full border-2 border-dashed border-gray-300 bg-white rounded-md">
+                        <img src="" alt="Prepared By Signature" class="max-h-16 max-w-40 object-contain" style="display: none;">
+                        <span class="text-xs text-gray-500" style="display: block;">[Signature Placeholder]</span>
+                    </div>
+                    <p class="font-black text-gray-800 text-lg">Ramjee P</p>
+                    <p class="text-sm text-gray-500">Date: November 22, 2025</p>
+                </div>
+                <div class="flex flex-col items-center space-y-4 text-center">
+                    <p class="text-lg font-bold blue-accent border-b border-gray-400 pb-2 w-full">Reviewed By (Senior Consultant)</p>
+                    <div class="h-20 flex items-center justify-center w-full border-2 border-dashed border-gray-300 bg-white rounded-md">
+                        <img src="" alt="Reviewed By Signature" class="max-h-16 max-w-40 object-contain" style="display: none;">
+                        <span class="text-xs text-gray-500" style="display: block;">[Signature Placeholder]</span>
+                    </div>
+                    <p class="font-black text-gray-800 text-lg">Surya Ganesh</p>
+                    <p class="text-sm text-gray-500">Date: November 22, 2025</p>
+                </div>
+                <div class="flex flex-col items-center space-y-4 text-center">
+                    <p class="text-lg font-bold blue-accent border-b border-gray-400 pb-2 w-full">Approved By (Client Representative)</p>
+                    <div class="h-20 flex items-center justify-center w-full border-2 border-dashed border-gray-300 bg-white rounded-md">
+                        <img src="" alt="Approved By Signature" class="max-h-16 max-w-40 object-contain" style="display: none;">
+                        <span class="text-xs text-gray-500" style="display: block;">[Signature Placeholder]</span>
+                    </div>
+                    <p class="font-black text-gray-800 text-lg">Nelby Joseph</p>
+                    <p class="text-sm text-gray-500">Date: November 22, 2025</p>
+                </div>
+            </div>
+        </section>
+        <footer class="mt-20 pt-8 border-t border-gray-300/50 text-center">
+            <p class="text-xs uppercase tracking-widest text-gray-500">Defectrix – Cybersecurity Intelligence Platform</p>
+            <p class="text-xs text-gray-600">© Ramjee Pentakota – All Rights Reserved</p>
+        </footer>
+    </div>
+    <div class="fixed bottom-0 left-0 w-full h-1 bg-blue-accent shadow-lg shadow-blue-500/50 z-50"></div>
+</body>
+</html>
