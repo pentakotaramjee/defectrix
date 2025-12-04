@@ -929,6 +929,12 @@ public class VaptReportController {
             @RequestParam(required = false) Long clientId,
             @RequestParam(required = false) Long applicationId) {
         try {
+            // Get current user for permission checks
+            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String username = authentication.getName();
+            Optional<User> userOptional = userRepository.findByUsername(username);
+            User currentUser = userOptional.orElse(null);
+
             List<VaptReport> reports;
 
             if (clientId != null && applicationId != null) {
@@ -940,6 +946,25 @@ public class VaptReportController {
             } else {
                 // No filters - return all reports (backward compatibility)
                 reports = vaptReportService.getVaptReportRepository().findAll();
+            }
+
+            // Apply permission-based filtering for view-only users
+            if (currentUser != null && !currentUser.getCanAccessVaptReports() && currentUser.getCanViewOnlyVaptReports()) {
+                // View-only users can only see reports for clients and applications they have access to
+                List<Long> accessibleClientIds = currentUser.getAccessibleClients().stream()
+                        .map(Client::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+
+                reports = reports.stream()
+                        .filter(report -> {
+                            boolean hasClientAccess = accessibleClientIds.contains(report.getClient().getId());
+                            boolean hasApplicationAccess = accessibleApplicationIds.contains(report.getApplication().getId());
+                            return hasClientAccess && hasApplicationAccess;
+                        })
+                        .collect(java.util.stream.Collectors.toList());
             }
 
             List<Map<String, Object>> response = reports.stream().map(report -> {

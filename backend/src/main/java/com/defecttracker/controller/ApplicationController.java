@@ -1,17 +1,22 @@
 package com.defecttracker.controller;
 
 import com.defecttracker.entity.Application;
+import com.defecttracker.entity.User;
+import com.defecttracker.repository.UserRepository;
 import com.defecttracker.service.ApplicationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/applications")
@@ -20,6 +25,9 @@ public class ApplicationController {
 
     @Autowired
     private ApplicationService applicationService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping
     public ResponseEntity<Application> createApplication(@RequestBody Application application) {
@@ -42,6 +50,32 @@ public class ApplicationController {
     @GetMapping
     public ResponseEntity<List<Application>> getAllApplications() {
         List<Application> applications = applicationService.getAllApplications();
+
+        // Get current user for permission filtering
+        try {
+            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated()) {
+                String username = authentication.getName();
+                Optional<User> userOptional = userRepository.findByUsername(username);
+                if (userOptional.isPresent()) {
+                    User currentUser = userOptional.get();
+
+                    // For view-only VAPT reports users, filter to only accessible applications
+                    if (!currentUser.getCanAccessApplications() && currentUser.getCanViewOnlyVaptReports()) {
+                        List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                                .map(Application::getId)
+                                .collect(Collectors.toList());
+                        applications = applications.stream()
+                                .filter(application -> accessibleApplicationIds.contains(application.getId()))
+                                .collect(Collectors.toList());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // If user authentication fails, return all applications (fallback for admin)
+            System.out.println("Could not get current user for application filtering: " + e.getMessage());
+        }
+
         return ResponseEntity.ok(applications);
     }
 
@@ -57,6 +91,32 @@ public class ApplicationController {
     @GetMapping("/client/{clientId}")
     public ResponseEntity<List<Application>> getApplicationsByClient(@PathVariable Long clientId) {
         List<Application> applications = applicationService.getApplicationsByClient(clientId);
+
+        // Get current user for permission filtering
+        try {
+            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated()) {
+                String username = authentication.getName();
+                Optional<User> userOptional = userRepository.findByUsername(username);
+                if (userOptional.isPresent()) {
+                    User currentUser = userOptional.get();
+
+                    // For view-only VAPT reports users, filter to only accessible applications
+                    if (!currentUser.getCanAccessApplications() && currentUser.getCanViewOnlyVaptReports()) {
+                        List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                                .map(Application::getId)
+                                .collect(Collectors.toList());
+                        applications = applications.stream()
+                                .filter(application -> accessibleApplicationIds.contains(application.getId()))
+                                .collect(Collectors.toList());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // If user authentication fails, return all applications (fallback for admin)
+            System.out.println("Could not get current user for application filtering: " + e.getMessage());
+        }
+
         return ResponseEntity.ok(applications);
     }
 

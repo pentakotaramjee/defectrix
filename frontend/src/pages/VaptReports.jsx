@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { vaptReportsAPI, clientsAPI, applicationsAPI } from '../services/api'
 import { useAuth } from '../hooks/useAuth'
 import { Shield, CheckCircle, XCircle, Upload, FileText, Download, Eye, Edit, Trash2, FileDown } from 'lucide-react'
@@ -76,8 +77,12 @@ const VaptReports = () => {
     fetchUserReports()
   }, [selectedClient, selectedApplication])
 
-  // Get current user role for UI controls
-  const currentUserRole = useAuth().user?.role
+  // Get current user permissions for UI controls
+  const currentUser = useAuth().user
+  const currentUserRole = currentUser?.role
+  const canEditVaptReports = currentUser?.canAccessVaptReports || false
+  const canViewOnlyVaptReports = currentUser?.canViewOnlyVaptReports || false
+  const hasVaptAccess = canEditVaptReports || canViewOnlyVaptReports
 
   useEffect(() => {
     if (selectedClient) {
@@ -117,6 +122,11 @@ const VaptReports = () => {
     } catch (error) {
       console.error('Failed to fetch clients:', error)
       toast.error('Failed to fetch clients')
+      // Set default clients for demo purposes
+      setClients([
+        { id: 1, clientName: 'TechCorp Inc.', companyName: 'TechCorp' },
+        { id: 2, clientName: 'FinanceHub Ltd.', companyName: 'FinanceHub' }
+      ])
     }
   }
 
@@ -1567,21 +1577,31 @@ const VaptReports = () => {
 
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-dark-800/50 to-dark-900/50 border border-dark-700/50 backdrop-blur-xl shadow-2xl p-6 min-h-full"
+    >
+      <div className="space-y-6">
+        <div className="text-center py-8">
+          <Shield className="w-16 h-16 text-orange-400 mx-auto mb-4" />
+          <h3 className="text-2xl font-bold text-white mb-2">VAPT Reports</h3>
+          <p className="text-gray-400 mb-6">View and analyze security assessment reports</p>
+        </div>
+
+        <div className="flex justify-between items-center mb-6">
           <button
             onClick={() => navigate('/dashboard')}
             className="btn-secondary flex items-center"
           >
             ← Back to Dashboard
           </button>
-          <h1 className="text-2xl font-bold text-white flex items-center">
-            <Shield className="w-6 h-6 mr-2" />
-            VAPT Report
-          </h1>
+          {canViewOnlyVaptReports && (
+            <div className="text-sm text-blue-400 bg-blue-500/10 px-3 py-1 rounded-lg">
+              View-Only Access: You can view and download reports for assigned projects only
+            </div>
+          )}
         </div>
-      </div>
 
       {/* Selection Form */}
       <div className="card">
@@ -1730,31 +1750,40 @@ const VaptReports = () => {
         )}
 
         <div className="mt-4 flex space-x-4">
-          <button
-            onClick={handleInitializeReport}
-            disabled={loading || !selectedClient || !selectedApplication || selectedTestPlanIds.length === 0}
-            className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Loading...' : isModifyMode ? 'Update Report Configuration' : 'Submit & Start Testing'}
-          </button>
-          {isModifyMode && (
-            <button
-              onClick={() => {
-                setIsModifyMode(false)
-                setVaptReport(null)
-                setTestCases([])
-                setSelectedTestCases([])
-                setSelectedTestPlanIds([])
-                setSelectedClient('')
-                setSelectedApplication('')
-                setReportGenerated(false)
-              }}
-              className="btn-secondary"
-            >
-              Start New Report
-            </button>
-          )}
-        </div>
+           {!canViewOnlyVaptReports && (
+             <>
+               <button
+                 onClick={handleInitializeReport}
+                 disabled={loading || !selectedClient || !selectedApplication || selectedTestPlanIds.length === 0}
+                 className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+               >
+                 {loading ? 'Loading...' : isModifyMode ? 'Update Report Configuration' : 'Submit & Start Testing'}
+               </button>
+               {isModifyMode && (
+                 <button
+                   onClick={() => {
+                     setIsModifyMode(false)
+                     setVaptReport(null)
+                     setTestCases([])
+                     setSelectedTestCases([])
+                     setSelectedTestPlanIds([])
+                     setSelectedClient('')
+                     setSelectedApplication('')
+                     setReportGenerated(false)
+                   }}
+                   className="btn-secondary"
+                 >
+                   Start New Report
+                 </button>
+               )}
+             </>
+           )}
+           {canViewOnlyVaptReports && (
+             <div className="text-gray-400 italic">
+               View-only access: You cannot create or modify reports
+             </div>
+           )}
+         </div>
         </div>
 
       {/* Vulnerability Summary */}
@@ -1874,25 +1903,29 @@ const VaptReports = () => {
                     <span className="text-gray-400 font-mono text-sm">#{index + 1}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleEditTestCase(testCase)}
-                      className="btn-secondary text-xs px-2 py-1 flex items-center"
-                      disabled={isReportExpired}
-                    >
-                      <Edit className="w-3 h-3 mr-1" />
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => {
-                        setDeleteTestCaseId(testCase.id)
-                        setShowDeleteTestCaseModal(true)
-                      }}
-                      className="btn-secondary text-xs px-2 py-1 flex items-center text-red-400 hover:text-red-300"
-                      disabled={isReportExpired}
-                    >
-                      <Trash2 className="w-3 h-3 mr-1" />
-                      Delete
-                    </button>
+                    {!canViewOnlyVaptReports && (
+                      <button
+                        onClick={() => handleEditTestCase(testCase)}
+                        className="btn-secondary text-xs px-2 py-1 flex items-center"
+                        disabled={isReportExpired}
+                      >
+                        <Edit className="w-3 h-3 mr-1" />
+                        Edit
+                      </button>
+                    )}
+                    {!canViewOnlyVaptReports && (
+                      <button
+                        onClick={() => {
+                          setDeleteTestCaseId(testCase.id)
+                          setShowDeleteTestCaseModal(true)
+                        }}
+                        className="btn-secondary text-xs px-2 py-1 flex items-center text-red-400 hover:text-red-300"
+                        disabled={isReportExpired}
+                      >
+                        <Trash2 className="w-3 h-3 mr-1" />
+                        Delete
+                      </button>
+                    )}
                     <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                       testCase.vulnerabilityStatus === 'OPEN'
                         ? 'bg-red-500/20 text-red-400'
@@ -1922,22 +1955,24 @@ const VaptReports = () => {
             ))}
           </div>
 
-          <div className="mt-6 flex space-x-4">
-            <button
-              onClick={handleConfigureReport}
-              className={`btn-secondary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={isReportExpired}
-            >
-              Configure Report Details
-            </button>
-            <button
-              onClick={handleSubmitAll}
-              className={`btn-primary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={isReportExpired}
-            >
-              Prepare Report
-            </button>
-          </div>
+          {!canViewOnlyVaptReports && (
+            <div className="mt-6 flex space-x-4">
+              <button
+                onClick={handleConfigureReport}
+                className={`btn-secondary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
+                disabled={isReportExpired}
+              >
+                Configure Report Details
+              </button>
+              <button
+                onClick={handleSubmitAll}
+                className={`btn-primary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
+                disabled={isReportExpired}
+              >
+                Prepare Report
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -2090,24 +2125,33 @@ const VaptReports = () => {
                         {report.expiryDate && ` | Expires: ${new Date(report.expiryDate).toLocaleDateString()}`}
                       </div>
                     <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleModifyReport(report.id)}
-                        className="btn-secondary flex items-center"
-                      >
-                        <Edit className="w-4 h-4 mr-2" />
-                        Modify
-                      </button>
-                      <button
-                        onClick={() => {
-                          setDeleteReportId(report.id)
-                          setAdminPassword('')
-                          setShowDeleteModal(true)
-                        }}
-                        className="btn-secondary flex items-center text-red-400 hover:text-red-300"
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Delete
-                      </button>
+                      {!canViewOnlyVaptReports && (
+                        <button
+                          onClick={() => handleModifyReport(report.id)}
+                          className="btn-secondary flex items-center"
+                        >
+                          <Edit className="w-4 h-4 mr-2" />
+                          Modify
+                        </button>
+                      )}
+                      {!canViewOnlyVaptReports && (
+                        <button
+                          onClick={() => {
+                            setDeleteReportId(report.id)
+                            setAdminPassword('')
+                            setShowDeleteModal(true)
+                          }}
+                          className="btn-secondary flex items-center text-red-400 hover:text-red-300"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete
+                        </button>
+                      )}
+                      {canViewOnlyVaptReports && (
+                        <div className="text-gray-400 text-sm italic">
+                          View-only access
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -2192,7 +2236,8 @@ const VaptReports = () => {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </motion.div>
   )
 }
 

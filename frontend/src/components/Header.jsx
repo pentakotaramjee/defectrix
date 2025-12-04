@@ -1,26 +1,34 @@
 import { useAuth } from '../hooks/useAuth'
-import { LogOut, User, Shield, Settings, Menu } from 'lucide-react'
+import { LogOut, User, Shield, Settings } from 'lucide-react'
 import { motion } from 'framer-motion'
 import NotificationBell from './NotificationBell'
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth()
-  const [navMenuOpen, setNavMenuOpen] = useState(false)
 
   return (
     <motion.header
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="relative overflow-hidden bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900 border-b border-dark-700/50 backdrop-blur-xl"
+      className="relative overflow-hidden bg-gradient-to-r from-slate-900/95 via-slate-800/95 to-slate-900/95 border-b border-slate-700/50 backdrop-blur-xl shadow-2xl"
     >
-      {/* Animated background */}
-      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-pink-500/5 animate-pulse"></div>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]"></div>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(168,85,247,0.1),transparent_50%)]"></div>
+      {/* Modern gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 via-purple-500/15 to-pink-500/20"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(0,212,255,0.2),transparent_60%)]"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(168,85,247,0.2),transparent_60%)]"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,107,107,0.15),transparent_60%)]"></div>
 
-      <div className="relative px-6 py-4">
+      {/* Animated circuit pattern */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,212,255,0.3)_1px,transparent_1px),linear-gradient(90deg,rgba(0,212,255,0.3)_1px,transparent_1px)] bg-[size:30px_30px]"></div>
+      </div>
+
+      {/* Floating tech elements */}
+      <div className="absolute top-3 right-24 w-2 h-2 bg-cyan-400 rounded-full animate-pulse shadow-lg shadow-cyan-400/50"></div>
+      <div className="absolute bottom-4 left-40 w-1.5 h-1.5 bg-purple-400 rounded-full animate-pulse shadow-lg shadow-purple-400/50" style={{animationDelay: '1s'}}></div>
+      <div className="absolute top-6 left-1/3 w-1 h-1 bg-pink-400 rounded-full animate-ping" style={{animationDuration: '3s'}}></div>
+
+      <div className="relative px-8 py-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <motion.button
@@ -45,88 +53,6 @@ const Header = ({ onMenuClick }) => {
                 </h1>
                 <p className="text-xs text-gray-400 -mt-1">VAPT Portal</p>
               </div>
-            </div>
-
-            {/* Desktop Navigation Menu */}
-            <div className="hidden lg:block relative">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setNavMenuOpen(!navMenuOpen)}
-                className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200 backdrop-blur-sm"
-              >
-                <Menu className="w-5 h-5" />
-                <span className="text-sm font-medium">Menu</span>
-              </motion.button>
-
-              {/* Navigation Dropdown */}
-              {navMenuOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute top-full left-0 mt-2 w-48 bg-dark-800/95 backdrop-blur-xl rounded-lg border border-dark-700/50 shadow-xl z-50"
-                >
-                  <div className="p-2 space-y-1">
-                    <Link
-                      to="/dashboard"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <Shield className="w-4 h-4" />
-                      <span>Dashboard</span>
-                    </Link>
-                    <Link
-                      to="/clients"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <User className="w-4 h-4" />
-                      <span>Clients</span>
-                    </Link>
-                    <Link
-                      to="/applications"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <Settings className="w-4 h-4" />
-                      <span>Applications</span>
-                    </Link>
-                    <Link
-                      to="/test-plans"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <Menu className="w-4 h-4" />
-                      <span>Test Plans</span>
-                    </Link>
-                    <Link
-                      to="/vapt-reports"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <Shield className="w-4 h-4" />
-                      <span>VAPT Reports</span>
-                    </Link>
-                    <Link
-                      to="/defects"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <User className="w-4 h-4" />
-                      <span>Defects</span>
-                    </Link>
-                    <Link
-                      to="/user-management"
-                      onClick={() => setNavMenuOpen(false)}
-                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
-                    >
-                      <User className="w-4 h-4" />
-                      <span>UM</span>
-                    </Link>
-                  </div>
-                </motion.div>
-              )}
             </div>
           </div>
 

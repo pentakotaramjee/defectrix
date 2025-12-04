@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { notificationsAPI } from '../services/api'
 import { Bell, Check, CheckCheck, AlertTriangle, Clock, Shield, X, ArrowLeft } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -121,40 +122,43 @@ const Notifications = () => {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-dark-800/50 to-dark-900/50 border border-dark-700/50 backdrop-blur-xl shadow-2xl p-6 min-h-full"
+    >
+      <div className="space-y-8 max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center py-8">
+          <Bell className="w-16 h-16 text-cyan-400 mx-auto mb-4" />
+          <h3 className="text-2xl font-bold text-white mb-2">Notifications</h3>
+          <p className="text-gray-400 mb-6">Stay updated with your VAPT reports</p>
+        </div>
+
+        <div className="flex justify-between items-center mb-6">
           <button
             onClick={() => navigate('/dashboard')}
-            className="p-2 text-gray-400 hover:text-white transition-colors duration-200 rounded-lg hover:bg-dark-700"
+            className="btn-secondary flex items-center"
           >
-            <ArrowLeft className="w-5 h-5" />
+            ← Back to Dashboard
           </button>
-          <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
-              Notifications
-            </h1>
-            <p className="text-gray-400 mt-1">Stay updated with your VAPT reports</p>
+          <div className="flex items-center space-x-4">
+            {unreadCount > 0 && (
+              <button
+                onClick={markAllAsRead}
+                disabled={loading}
+                className="btn-secondary flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <CheckCheck className="w-4 h-4 mr-2" />
+                Mark all read
+              </button>
+            )}
+            <div className="flex items-center space-x-2 text-sm text-gray-400 bg-dark-800/50 px-4 py-2 rounded-full border border-dark-700">
+              <Bell className="w-4 h-4" />
+              <span>{unreadCount} unread</span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center space-x-4">
-          {unreadCount > 0 && (
-            <button
-              onClick={markAllAsRead}
-              disabled={loading}
-              className="btn-secondary flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <CheckCheck className="w-4 h-4 mr-2" />
-              Mark all read
-            </button>
-          )}
-          <div className="flex items-center space-x-2 text-sm text-gray-400 bg-dark-800/50 px-4 py-2 rounded-full border border-dark-700">
-            <Bell className="w-4 h-4" />
-            <span>{unreadCount} unread</span>
-          </div>
-        </div>
-      </div>
 
       {/* Notifications List */}
       {notifications.length === 0 ? (
@@ -240,7 +244,8 @@ const Notifications = () => {
           Check for new notifications
         </button>
       </div>
-    </div>
+      </div>
+    </motion.div>
   )
 }
 

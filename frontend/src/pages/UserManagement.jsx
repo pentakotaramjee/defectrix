@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { Users, Edit, Save, X, Check, UserCheck } from 'lucide-react'
 import api from '../services/api'
 
 const UserManagement = () => {
   const [users, setUsers] = useState([])
   const [clients, setClients] = useState([])
+  const [applications, setApplications] = useState([])
   const [selectedUser, setSelectedUser] = useState(null)
   const [editingPermissions, setEditingPermissions] = useState(false)
   const [permissions, setPermissions] = useState({
@@ -14,14 +16,24 @@ const UserManagement = () => {
     canEditReports: false,
     canDownloadReports: false,
     canAddClientApplications: false,
-    accessibleClientIds: []
+    canAccessClients: false,
+    canAccessApplications: false,
+    canAccessTestPlans: false,
+    canAccessVaptReports: false,
+    canViewOnlyVaptReports: false,
+    canAccessDefects: false,
+    canAccessUserManagement: false,
+    accessibleClientIds: [],
+    accessibleApplicationIds: []
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     fetchUsers()
     fetchClients()
+    fetchApplications()
   }, [])
 
   const fetchUsers = async () => {
@@ -44,6 +56,15 @@ const UserManagement = () => {
     }
   }
 
+  const fetchApplications = async () => {
+    try {
+      const response = await api.get('/users/applications')
+      setApplications(response.data)
+    } catch (error) {
+      console.error('Error fetching applications:', error)
+    }
+  }
+
   const handleUserSelect = (user) => {
     setSelectedUser(user)
     setPermissions({
@@ -53,7 +74,15 @@ const UserManagement = () => {
       canEditReports: user.canEditReports || false,
       canDownloadReports: user.canDownloadReports || false,
       canAddClientApplications: user.canAddClientApplications || false,
-      accessibleClientIds: user.accessibleClients?.map(client => client.id) || []
+      canAccessClients: user.canAccessClients || false,
+      canAccessApplications: user.canAccessApplications || false,
+      canAccessTestPlans: user.canAccessTestPlans || false,
+      canAccessVaptReports: user.canAccessVaptReports || false,
+      canViewOnlyVaptReports: user.canViewOnlyVaptReports || false,
+      canAccessDefects: user.canAccessDefects || false,
+      canAccessUserManagement: user.canAccessUserManagement || false,
+      accessibleClientIds: user.accessibleClients?.map(client => client.id) || [],
+      accessibleApplicationIds: user.accessibleApplications?.map(app => app.id) || []
     })
     setEditingPermissions(false)
   }
@@ -74,22 +103,58 @@ const UserManagement = () => {
     }))
   }
 
+  const handleApplicationAccessChange = (applicationId, checked) => {
+    setPermissions(prev => ({
+      ...prev,
+      accessibleApplicationIds: checked
+        ? [...prev.accessibleApplicationIds, applicationId]
+        : prev.accessibleApplicationIds.filter(id => id !== applicationId)
+    }))
+  }
+
   const savePermissions = async () => {
     if (!selectedUser) return
 
     setSaving(true)
     try {
-      await api.put(`/users/${selectedUser.id}/permissions`, permissions)
+      console.log('Sending permissions:', permissions)
+      const response = await api.put(`/users/${selectedUser.id}/permissions`, permissions)
+      console.log('Permissions saved successfully:', response.data)
+
       // Refresh users list
       await fetchUsers()
       setEditingPermissions(false)
-      // Update selected user
-      const updatedUser = users.find(u => u.id === selectedUser.id)
-      if (updatedUser) {
-        setSelectedUser(updatedUser)
-      }
+
+      // Fetch updated user details
+      const userResponse = await api.get(`/users/${selectedUser.id}`)
+      console.log('Fetched updated user:', userResponse.data)
+      const updatedUser = userResponse.data
+      setSelectedUser(updatedUser)
+
+      // Update permissions state to reflect the saved changes
+      setPermissions({
+        canViewClients: updatedUser.canViewClients || false,
+        canDownloadClientReports: updatedUser.canDownloadClientReports || false,
+        canPrepareReports: updatedUser.canPrepareReports || false,
+        canEditReports: updatedUser.canEditReports || false,
+        canDownloadReports: updatedUser.canDownloadReports || false,
+        canAddClientApplications: updatedUser.canAddClientApplications || false,
+        canAccessClients: updatedUser.canAccessClients || false,
+        canAccessApplications: updatedUser.canAccessApplications || false,
+        canAccessTestPlans: updatedUser.canAccessTestPlans || false,
+        canAccessVaptReports: updatedUser.canAccessVaptReports || false,
+        canViewOnlyVaptReports: updatedUser.canViewOnlyVaptReports || false,
+        canAccessDefects: updatedUser.canAccessDefects || false,
+        canAccessUserManagement: updatedUser.canAccessUserManagement || false,
+        accessibleClientIds: updatedUser.accessibleClients?.map(client => client.id) || [],
+        accessibleApplicationIds: updatedUser.accessibleApplications?.map(app => app.id) || []
+      })
+
+      console.log('User data updated successfully')
     } catch (error) {
       console.error('Error saving permissions:', error)
+      console.error('Error response:', error.response?.data)
+      alert('Failed to save permissions: ' + (error.response?.data?.error || error.message))
     } finally {
       setSaving(false)
     }
@@ -104,10 +169,38 @@ const UserManagement = () => {
         canEditReports: selectedUser.canEditReports || false,
         canDownloadReports: selectedUser.canDownloadReports || false,
         canAddClientApplications: selectedUser.canAddClientApplications || false,
-        accessibleClientIds: selectedUser.accessibleClients?.map(client => client.id) || []
+        canAccessClients: selectedUser.canAccessClients || false,
+        canAccessApplications: selectedUser.canAccessApplications || false,
+        canAccessTestPlans: selectedUser.canAccessTestPlans || false,
+        canAccessVaptReports: selectedUser.canAccessVaptReports || false,
+        canViewOnlyVaptReports: selectedUser.canViewOnlyVaptReports || false,
+        canAccessDefects: selectedUser.canAccessDefects || false,
+        canAccessUserManagement: selectedUser.canAccessUserManagement || false,
+        accessibleClientIds: selectedUser.accessibleClients?.map(client => client.id) || [],
+        accessibleApplicationIds: selectedUser.accessibleApplications?.map(app => app.id) || []
       })
     }
     setEditingPermissions(false)
+  }
+
+  const deleteUser = async () => {
+    if (!selectedUser) return
+
+    if (!window.confirm(`Are you sure you want to delete user ${selectedUser.firstName} ${selectedUser.lastName}?`)) {
+      return
+    }
+
+    setDeleting(true)
+    try {
+      await api.delete(`/users/${selectedUser.id}`)
+      setUsers(users.filter(u => u.id !== selectedUser.id))
+      setSelectedUser(null)
+    } catch (error) {
+      console.error('Error deleting user:', error)
+      alert('Failed to delete user')
+    } finally {
+      setDeleting(false)
+    }
   }
 
   if (loading) {
@@ -119,17 +212,18 @@ const UserManagement = () => {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center space-x-3">
-        <div className="p-2 bg-cyan-500/10 rounded-lg">
-          <Users className="w-6 h-6 text-cyan-400" />
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-dark-800/50 to-dark-900/50 border border-dark-700/50 backdrop-blur-xl shadow-2xl p-6 min-h-full"
+    >
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="text-center py-8">
+          <Users className="w-16 h-16 text-cyan-400 mx-auto mb-4" />
+          <h3 className="text-2xl font-bold text-white mb-2">User Management</h3>
+          <p className="text-gray-400 mb-6">Manage user permissions and access controls</p>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-white">User Management (UM)</h1>
-          <p className="text-gray-400">Manage user permissions and access controls</p>
-        </div>
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Users List */}
@@ -179,15 +273,29 @@ const UserManagement = () => {
               <div className="bg-dark-800/50 backdrop-blur-sm rounded-xl border border-dark-700/50 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg font-semibold text-white">User Details</h2>
-                  {!editingPermissions && (
+                  <div className="flex space-x-2">
+                    {!editingPermissions && (
+                      <button
+                        onClick={() => setEditingPermissions(true)}
+                        className="flex items-center space-x-2 px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 rounded-lg transition-colors duration-200"
+                      >
+                        <Edit className="w-4 h-4" />
+                        <span className="text-sm">Edit Permissions</span>
+                      </button>
+                    )}
                     <button
-                      onClick={() => setEditingPermissions(true)}
-                      className="flex items-center space-x-2 px-3 py-1.5 bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 rounded-lg transition-colors duration-200"
+                      onClick={deleteUser}
+                      disabled={deleting}
+                      className="flex items-center space-x-2 px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors duration-200 disabled:opacity-50"
                     >
-                      <Edit className="w-4 h-4" />
-                      <span className="text-sm">Edit Permissions</span>
+                      {deleting ? (
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-400"></div>
+                      ) : (
+                        <X className="w-4 h-4" />
+                      )}
+                      <span className="text-sm">Delete User</span>
                     </button>
-                  )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mb-4">
@@ -221,7 +329,14 @@ const UserManagement = () => {
                     { key: 'canPrepareReports', label: 'Can Prepare Reports' },
                     { key: 'canEditReports', label: 'Can Edit Reports' },
                     { key: 'canDownloadReports', label: 'Can Download Reports' },
-                    { key: 'canAddClientApplications', label: 'Can Add Client Applications' }
+                    { key: 'canAddClientApplications', label: 'Can Add Client Applications' },
+                    { key: 'canAccessClients', label: 'Can Access Clients Tab' },
+                    { key: 'canAccessApplications', label: 'Can Access Applications Tab' },
+                    { key: 'canAccessTestPlans', label: 'Can Access Test Plans Tab' },
+                    { key: 'canAccessVaptReports', label: 'Can Access VAPT Reports Tab' },
+                    { key: 'canViewOnlyVaptReports', label: 'Can View Only VAPT Reports (Assigned Projects)' },
+                    { key: 'canAccessDefects', label: 'Can Access Defects Tab' },
+                    { key: 'canAccessUserManagement', label: 'Can Access User Management Tab' }
                   ].map(({ key, label }) => (
                     <div key={key} className="flex items-center space-x-3">
                       <input
@@ -255,6 +370,28 @@ const UserManagement = () => {
                         />
                         <label htmlFor={`client-${client.id}`} className="text-sm text-gray-300">
                           {client.clientName}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Application Access */}
+                <div className="mb-6">
+                  <h4 className="text-md font-medium text-white mb-3">Assigned Projects (Applications)</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-48 overflow-y-auto">
+                    {applications.map((app) => (
+                      <div key={app.id} className="flex items-center space-x-3">
+                        <input
+                          type="checkbox"
+                          id={`app-${app.id}`}
+                          checked={permissions.accessibleApplicationIds.includes(app.id)}
+                          onChange={(e) => handleApplicationAccessChange(app.id, e.target.checked)}
+                          disabled={!editingPermissions}
+                          className="w-4 h-4 text-cyan-400 bg-dark-700 border-dark-600 rounded focus:ring-cyan-400 focus:ring-2"
+                        />
+                        <label htmlFor={`app-${app.id}`} className="text-sm text-gray-300">
+                          {app.applicationName} ({app.client.clientName})
                         </label>
                       </div>
                     ))}
@@ -296,7 +433,8 @@ const UserManagement = () => {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </motion.div>
   )
 }
 

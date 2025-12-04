@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Bell, X, Check, CheckCheck, AlertTriangle, Clock, Shield } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { notificationsAPI } from '../services/api'
 import toast from 'react-hot-toast'
 
@@ -112,43 +113,66 @@ const NotificationBell = () => {
   return (
     <div className="relative">
       {/* Notification Bell Button */}
-      <button
-        onClick={() => {
-          window.location.href = '/notifications'
-        }}
-        className="relative p-2 text-gray-400 hover:text-white transition-colors duration-200 rounded-lg hover:bg-dark-700"
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={() => setIsOpen(!isOpen)}
+        className="relative p-3 text-gray-400 hover:text-cyan-400 transition-all duration-300 rounded-xl hover:bg-slate-700/50 border border-slate-600/30 hover:border-cyan-400/50 backdrop-blur-sm group"
       >
-        <Bell className="w-6 h-6" />
+        <Bell className="w-6 h-6 group-hover:animate-bounce" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="absolute -top-1 -right-1 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-bold shadow-lg shadow-red-500/50 animate-pulse"
+          >
             {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
+          </motion.span>
         )}
-      </button>
+        {/* Glow effect */}
+        <div className="absolute inset-0 bg-cyan-400/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm"></div>
+      </motion.button>
 
       {/* Notification Dropdown */}
       {isOpen && (
-        <div className="fixed right-4 top-20 w-96 bg-dark-800 border border-dark-700 rounded-xl shadow-2xl z-[10000] max-h-96 overflow-hidden">
+        <motion.div
+          initial={{ opacity: 0, y: -20, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -20, scale: 0.95 }}
+          className="fixed right-4 top-20 w-96 bg-gradient-to-br from-slate-800/95 to-slate-900/95 border border-slate-700/50 rounded-2xl shadow-2xl backdrop-blur-xl z-[99999] max-h-96 overflow-hidden"
+        >
+          {/* Animated background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 rounded-2xl"></div>
+
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-dark-700">
-            <h3 className="text-lg font-semibold text-white">Notifications</h3>
+          <div className="relative flex items-center justify-between p-6 border-b border-slate-700/50">
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-cyan-500/20 rounded-lg">
+                <Bell className="w-5 h-5 text-cyan-400" />
+              </div>
+              <h3 className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Notifications</h3>
+            </div>
             <div className="flex items-center space-x-2">
               {unreadCount > 0 && (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={markAllAsRead}
                   disabled={loading}
-                  className="text-sm text-blue-400 hover:text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                  className="text-sm bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-cyan-400 hover:text-white px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:border-cyan-400/50 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
                 >
                   <CheckCheck className="w-4 h-4 mr-1" />
                   Mark all read
-                </button>
+                </motion.button>
               )}
-              <button
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-white"
+                className="p-2 text-gray-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-all duration-200"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </motion.button>
             </div>
           </div>
 
@@ -218,7 +242,7 @@ const NotificationBell = () => {
               </button>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
     </div>
   )

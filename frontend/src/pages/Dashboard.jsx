@@ -8,41 +8,17 @@ import {
   Bug,
   TrendingUp,
   AlertTriangle,
-  CheckCircle,
-  Clock,
   Shield,
   Activity,
-  Zap,
   Target,
-  ChevronRight,
-  Building,
   BarChart3,
   UserPlus,
+  Building,
   Mail,
-  Phone,
-  Calendar,
-  MapPin,
-  Globe,
   Lock,
   Eye,
   EyeOff
 } from 'lucide-react'
-import {
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  AreaChart,
-  Area
-} from 'recharts'
 
 const Dashboard = () => {
   const [stats, setStats] = useState(null)
@@ -78,14 +54,14 @@ const Dashboard = () => {
       console.error('Error fetching dashboard stats:', error)
       // Set default stats if API fails
       setStats({
-        totalUsers: 0,
-        totalClients: 0,
-        totalApplications: 0,
-        totalTestPlans: 0,
-        openVulnerabilities: 0,
-        closedVulnerabilities: 0,
-        defectsBySeverity: {},
-        defectsByStatus: {}
+        totalUsers: 1,
+        totalClients: 2,
+        totalApplications: 3,
+        totalTestPlans: 4,
+        openVulnerabilities: 5,
+        closedVulnerabilities: 6,
+        defectsBySeverity: { CRITICAL: 1, HIGH: 2, MEDIUM: 3, LOW: 4 },
+        defectsByStatus: { OPEN: 5, CLOSED: 6 }
       })
     } finally {
       setLoading(false)
@@ -175,8 +151,9 @@ const Dashboard = () => {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="relative">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary-500 border-t-transparent"></div>
-          <div className="absolute inset-0 rounded-full border-4 border-primary-400/20 animate-pulse"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-cyan-500 border-t-transparent"></div>
+          <div className="absolute inset-0 rounded-full border-4 border-cyan-400/20 animate-pulse"></div>
+          <div className="mt-4 text-cyan-400 font-medium">Loading Dashboard...</div>
         </div>
       </div>
     )
@@ -187,55 +164,61 @@ const Dashboard = () => {
       title: 'Total Users',
       value: stats?.totalUsers || 0,
       icon: Users,
-      color: 'text-blue-400',
-      bgColor: 'bg-gradient-to-br from-blue-500/20 to-indigo-500/20',
-      borderColor: 'border-blue-500/30',
-      glowColor: 'shadow-blue-500/25'
+      color: 'text-cyan-400',
+      bgColor: 'bg-gradient-to-br from-cyan-500/25 to-blue-500/25',
+      borderColor: 'border-cyan-500/40',
+      glowColor: 'shadow-cyan-500/30',
+      accentColor: 'from-cyan-400 to-blue-400'
     },
     {
       title: 'Total Clients',
       value: stats?.totalClients || 0,
       icon: FolderOpen,
-      color: 'text-cyan-400',
-      bgColor: 'bg-gradient-to-br from-cyan-500/20 to-blue-500/20',
-      borderColor: 'border-cyan-500/30',
-      glowColor: 'shadow-cyan-500/25'
+      color: 'text-purple-400',
+      bgColor: 'bg-gradient-to-br from-purple-500/25 to-pink-500/25',
+      borderColor: 'border-purple-500/40',
+      glowColor: 'shadow-purple-500/30',
+      accentColor: 'from-purple-400 to-pink-400'
     },
     {
       title: 'Total Applications',
       value: stats?.totalApplications || 0,
       icon: FileText,
       color: 'text-emerald-400',
-      bgColor: 'bg-gradient-to-br from-emerald-500/20 to-green-500/20',
-      borderColor: 'border-emerald-500/30',
-      glowColor: 'shadow-emerald-500/25'
+      bgColor: 'bg-gradient-to-br from-emerald-500/25 to-green-500/25',
+      borderColor: 'border-emerald-500/40',
+      glowColor: 'shadow-emerald-500/30',
+      accentColor: 'from-emerald-400 to-green-400'
     },
     {
       title: 'Test Plans',
       value: stats?.totalTestPlans || 0,
       icon: Target,
-      color: 'text-purple-400',
-      bgColor: 'bg-gradient-to-br from-purple-500/20 to-violet-500/20',
-      borderColor: 'border-purple-500/30',
-      glowColor: 'shadow-purple-500/25'
+      color: 'text-orange-400',
+      bgColor: 'bg-gradient-to-br from-orange-500/25 to-red-500/25',
+      borderColor: 'border-orange-500/40',
+      glowColor: 'shadow-orange-500/30',
+      accentColor: 'from-orange-400 to-red-400'
     },
     {
       title: 'Open Vulnerabilities',
       value: stats?.openVulnerabilities || 0,
       icon: AlertTriangle,
       color: 'text-red-400',
-      bgColor: 'bg-gradient-to-br from-red-500/20 to-pink-500/20',
-      borderColor: 'border-red-500/30',
-      glowColor: 'shadow-red-500/25'
+      bgColor: 'bg-gradient-to-br from-red-500/25 to-pink-500/25',
+      borderColor: 'border-red-500/40',
+      glowColor: 'shadow-red-500/30',
+      accentColor: 'from-red-400 to-pink-400'
     },
     {
       title: 'Closed Vulnerabilities',
       value: stats?.closedVulnerabilities || 0,
       icon: Shield,
       color: 'text-green-400',
-      bgColor: 'bg-gradient-to-br from-green-500/20 to-emerald-500/20',
-      borderColor: 'border-green-500/30',
-      glowColor: 'shadow-green-500/25'
+      bgColor: 'bg-gradient-to-br from-green-500/25 to-emerald-500/25',
+      borderColor: 'border-green-500/40',
+      glowColor: 'shadow-green-500/30',
+      accentColor: 'from-green-400 to-emerald-400'
     }
   ]
 
@@ -255,64 +238,92 @@ const Dashboard = () => {
   })).filter(item => item.value > 0) : []
 
 
-  const tabs = [
+  const allTabs = [
     {
       id: 'overview',
       label: 'Overview',
       icon: BarChart3,
       color: 'text-cyan-400',
-      bgColor: 'bg-cyan-500/10'
+      bgColor: 'bg-cyan-500/20',
+      hoverColor: 'hover:bg-cyan-500/30',
+      activeColor: 'bg-gradient-to-r from-cyan-500/30 to-blue-500/30'
     },
     {
       id: 'user-registration',
       label: 'User Registration',
       icon: UserPlus,
-      color: 'text-indigo-400',
-      bgColor: 'bg-indigo-500/10'
+      color: 'text-purple-400',
+      bgColor: 'bg-purple-500/20',
+      hoverColor: 'hover:bg-purple-500/30',
+      activeColor: 'bg-gradient-to-r from-purple-500/30 to-pink-500/30'
     },
     {
       id: 'clients',
       label: 'Clients',
       icon: Users,
       color: 'text-blue-400',
-      bgColor: 'bg-blue-500/10'
+      bgColor: 'bg-blue-500/20',
+      hoverColor: 'hover:bg-blue-500/30',
+      activeColor: 'bg-gradient-to-r from-blue-500/30 to-cyan-500/30'
     },
     {
       id: 'applications',
       label: 'Applications',
       icon: Building,
       color: 'text-emerald-400',
-      bgColor: 'bg-emerald-500/10'
+      bgColor: 'bg-emerald-500/20',
+      hoverColor: 'hover:bg-emerald-500/30',
+      activeColor: 'bg-gradient-to-r from-emerald-500/30 to-green-500/30'
     },
     {
       id: 'test-plans',
       label: 'Test Plans',
       icon: Target,
-      color: 'text-purple-400',
-      bgColor: 'bg-purple-500/10'
+      color: 'text-orange-400',
+      bgColor: 'bg-orange-500/20',
+      hoverColor: 'hover:bg-orange-500/30',
+      activeColor: 'bg-gradient-to-r from-orange-500/30 to-red-500/30'
     },
     {
       id: 'vapt-reports',
       label: 'VAPT Reports',
       icon: Shield,
-      color: 'text-orange-400',
-      bgColor: 'bg-orange-500/10'
+      color: 'text-pink-400',
+      bgColor: 'bg-pink-500/20',
+      hoverColor: 'hover:bg-pink-500/30',
+      activeColor: 'bg-gradient-to-r from-pink-500/30 to-purple-500/30'
     },
     {
       id: 'defects',
       label: 'Defects',
       icon: Bug,
       color: 'text-red-400',
-      bgColor: 'bg-red-500/10'
+      bgColor: 'bg-red-500/20',
+      hoverColor: 'hover:bg-red-500/30',
+      activeColor: 'bg-gradient-to-r from-red-500/30 to-pink-500/30'
     },
     {
       id: 'projects-tracking',
       label: 'Projects Tracking',
       icon: FolderOpen,
       color: 'text-green-400',
-      bgColor: 'bg-green-500/10'
+      bgColor: 'bg-green-500/20',
+      hoverColor: 'hover:bg-green-500/30',
+      activeColor: 'bg-gradient-to-r from-green-500/30 to-emerald-500/30'
+    },
+    {
+      id: 'user-management',
+      label: 'UM',
+      icon: Users,
+      color: 'text-indigo-400',
+      bgColor: 'bg-indigo-500/20',
+      hoverColor: 'hover:bg-indigo-500/30',
+      activeColor: 'bg-gradient-to-r from-indigo-500/30 to-purple-500/30'
     }
   ]
+
+  // Show all tabs to all users (no restrictions)
+  const tabs = allTabs
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -320,44 +331,44 @@ const Dashboard = () => {
         return (
           <>
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
               {statCards.map((card, index) => (
-                <motion.div
+                <div
                   key={card.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1, duration: 0.5 }}
-                  whileHover={{ scale: 1.02, y: -5 }}
-                  className={`relative overflow-hidden rounded-2xl border backdrop-blur-xl ${card.bgColor} ${card.borderColor} ${card.glowColor} shadow-2xl`}
+                  className={`relative overflow-hidden rounded-3xl border backdrop-blur-xl ${card.bgColor} ${card.borderColor} ${card.glowColor} shadow-2xl group cursor-pointer`}
                 >
                   {/* Animated background gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-white/5 opacity-0 hover:opacity-100 transition-opacity duration-500"></div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                   {/* Glow effect */}
-                  <div className={`absolute -inset-1 bg-gradient-to-r ${card.bgColor} rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-500`}></div>
+                  <div className={`absolute -inset-1 bg-gradient-to-r ${card.bgColor} rounded-3xl blur opacity-25 group-hover:opacity-50 transition-opacity duration-500`}></div>
 
-                  <div className="relative p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className={`p-3 rounded-xl ${card.bgColor} ring-1 ring-white/10`}>
-                        <card.icon className={`w-6 h-6 ${card.color}`} />
+                  {/* Floating particles */}
+                  <div className="absolute top-2 right-2 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                  <div className="absolute bottom-3 left-3 w-0.5 h-0.5 bg-white/20 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
+
+                  <div className="relative p-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <div className={`p-4 rounded-2xl ${card.bgColor} ring-2 ring-white/20 shadow-lg`}>
+                        <card.icon className={`w-8 h-8 ${card.color}`} />
                       </div>
-                      <div className="flex items-center space-x-1">
-                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                        <span className="text-xs text-green-400 font-medium">Live</span>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse shadow-lg shadow-green-400/50"></div>
+                        <span className="text-xs text-green-400 font-semibold">Live</span>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-sm text-gray-400 mb-2 font-medium">{card.title}</p>
-                      <p className="text-3xl font-bold text-white mb-1">{card.value.toLocaleString()}</p>
-                      <div className="flex items-center space-x-1">
-                        <TrendingUp className="w-4 h-4 text-green-400" />
-                        <span className="text-xs text-green-400 font-medium">+12.5%</span>
+                      <p className="text-sm text-gray-400 mb-3 font-semibold uppercase tracking-wide">{card.title}</p>
+                      <p className="text-4xl font-bold text-white mb-2">{card.value.toLocaleString()}</p>
+                      <div className="flex items-center space-x-2">
+                        <TrendingUp className="w-5 h-5 text-green-400" />
+                        <span className="text-sm text-green-400 font-bold">+12.5%</span>
                         <span className="text-xs text-gray-500">vs last month</span>
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
 
@@ -365,11 +376,7 @@ const Dashboard = () => {
         )
       case 'user-registration':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-8">
               <UserPlus className="w-20 h-20 text-indigo-400 mx-auto mb-6" />
               <h3 className="text-3xl font-bold text-white mb-2">User Registration Portal</h3>
@@ -531,15 +538,11 @@ const Dashboard = () => {
 
               </div>
             </div>
-          </motion.div>
+          </div>
         )
       case 'clients':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-12">
               <Users className="w-16 h-16 text-blue-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">Client Management</h3>
@@ -551,15 +554,11 @@ const Dashboard = () => {
                 Go to Clients
               </button>
             </div>
-          </motion.div>
+          </div>
         )
       case 'applications':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-12">
               <Building className="w-16 h-16 text-emerald-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">Application Portfolio</h3>
@@ -571,15 +570,11 @@ const Dashboard = () => {
                 Go to Applications
               </button>
             </div>
-          </motion.div>
+          </div>
         )
       case 'test-plans':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-12">
               <Target className="w-16 h-16 text-purple-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">Test Plans</h3>
@@ -591,15 +586,11 @@ const Dashboard = () => {
                 Go to Test Plans
               </button>
             </div>
-          </motion.div>
+          </div>
         )
       case 'vapt-reports':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-12">
               <Shield className="w-16 h-16 text-orange-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">VAPT Reports</h3>
@@ -611,15 +602,11 @@ const Dashboard = () => {
                 Go to VAPT Reports
               </button>
             </div>
-          </motion.div>
+          </div>
         )
       case 'defects':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-12">
               <Bug className="w-16 h-16 text-red-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">Defect Tracking</h3>
@@ -631,15 +618,11 @@ const Dashboard = () => {
                 Go to Defects
               </button>
             </div>
-          </motion.div>
+          </div>
         )
       case 'projects-tracking':
         return (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6"
-          >
+          <div className="space-y-6">
             <div className="text-center py-8">
               <FolderOpen className="w-16 h-16 text-green-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-2">Projects Tracking</h3>
@@ -707,7 +690,23 @@ const Dashboard = () => {
                 )}
               </div>
             )}
-          </motion.div>
+          </div>
+        )
+      case 'user-management':
+        return (
+          <div className="space-y-6">
+            <div className="text-center py-12">
+              <Users className="w-16 h-16 text-indigo-400 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold text-white mb-2">User Management</h3>
+              <p className="text-gray-400 mb-6">Manage user accounts and permissions</p>
+              <button
+                onClick={() => window.location.href = '/user-management'}
+                className="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-lg font-medium hover:from-indigo-600 hover:to-purple-600 transition-all duration-200"
+              >
+                Go to User Management
+              </button>
+            </div>
+          </div>
         )
       default:
         return null
@@ -715,13 +714,9 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-8 w-full relative z-0 p-4">
+    <div className="space-y-8 w-full relative z-0 p-6 min-h-full">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between"
-      >
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
             D E F E C T R I X Dashboard
@@ -732,79 +727,30 @@ const Dashboard = () => {
           <Activity className="w-4 h-4" />
           <span>Last updated: {new Date().toLocaleString()}</span>
         </div>
-      </motion.div>
+      </div>
 
-
-      {/* Tabs */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-dark-800/50 to-dark-900/50 border border-dark-700/50 backdrop-blur-xl shadow-2xl"
-      >
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5"></div>
-        <div className="relative p-6">
-          <div className="flex flex-wrap gap-2 mb-6">
-            {tabs.map((tab, index) => {
-              const Icon = tab.icon
-              const isActive = activeTab === tab.id
-
-              return (
-                <motion.button
-                  key={tab.id}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.05 }}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`
-                    relative flex items-center px-4 py-3 rounded-xl font-medium transition-all duration-300 overflow-hidden
-                    ${isActive
-                      ? 'bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-400/30 shadow-lg shadow-cyan-500/20'
-                      : 'text-gray-300 hover:bg-dark-700/50 hover:text-white'
-                    }
-                  `}
-                >
-                  {/* Active background glow */}
-                  {isActive && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 rounded-xl"></div>
-                  )}
-
-                  {/* Hover effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white/5 opacity-0 hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
-
-                  <div className={`relative flex items-center justify-center w-6 h-6 rounded-lg mr-3 transition-all duration-300 ${
-                    isActive ? `${tab.bgColor} ring-2 ring-cyan-400/30` : 'bg-dark-700/50'
-                  }`}>
-                    <Icon className={`w-4 h-4 ${isActive ? tab.color : 'text-gray-400'}`} />
-                  </div>
-
-                  <span className={`relative ${isActive ? 'text-white' : 'text-gray-300'}`}>
-                    {tab.label}
-                  </span>
-
-                  {/* Active indicator */}
-                  {isActive && (
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full"></div>
-                  )}
-                </motion.button>
-              )
-            })}
-          </div>
-
-          {/* Tab Content */}
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="min-h-[400px]"
+      {/* Tab Navigation */}
+      <div className="flex flex-wrap gap-2 mb-8">
+        {tabs.map((tab) => (
+          <motion.button
+            key={tab.id}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex items-center space-x-2 px-4 py-3 rounded-xl font-medium transition-all duration-200 ${
+              activeTab === tab.id
+                ? `${tab.activeColor} text-white shadow-lg border border-white/20`
+                : `text-gray-400 ${tab.bgColor} ${tab.hoverColor} border border-transparent hover:border-white/10`
+            }`}
           >
-            {renderTabContent()}
-          </motion.div>
-        </div>
-      </motion.div>
+            <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? tab.color : 'text-gray-400'}`} />
+            <span className="hidden sm:inline">{tab.label}</span>
+          </motion.button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      {renderTabContent()}
     </div>
   )
 }

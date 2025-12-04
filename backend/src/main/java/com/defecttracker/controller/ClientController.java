@@ -1,12 +1,15 @@
 package com.defecttracker.controller;
 
 import com.defecttracker.entity.Client;
+import com.defecttracker.entity.User;
+import com.defecttracker.repository.UserRepository;
 import com.defecttracker.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -14,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/clients")
@@ -22,6 +27,9 @@ public class ClientController {
 
     @Autowired
     private ClientService clientService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping
     public ResponseEntity<Client> createClient(@RequestBody Client client) {
@@ -44,6 +52,32 @@ public class ClientController {
     @GetMapping
     public ResponseEntity<List<Client>> getAllClients() {
         List<Client> clients = clientService.getAllClients();
+
+        // Get current user for permission filtering
+        try {
+            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.isAuthenticated()) {
+                String username = authentication.getName();
+                Optional<User> userOptional = userRepository.findByUsername(username);
+                if (userOptional.isPresent()) {
+                    User currentUser = userOptional.get();
+
+                    // For view-only VAPT reports users, filter to only accessible clients
+                    if (!currentUser.getCanAccessClients() && currentUser.getCanViewOnlyVaptReports()) {
+                        List<Long> accessibleClientIds = currentUser.getAccessibleClients().stream()
+                                .map(Client::getId)
+                                .collect(Collectors.toList());
+                        clients = clients.stream()
+                                .filter(client -> accessibleClientIds.contains(client.getId()))
+                                .collect(Collectors.toList());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // If user authentication fails, return all clients (fallback for admin)
+            System.out.println("Could not get current user for client filtering: " + e.getMessage());
+        }
+
         return ResponseEntity.ok(clients);
     }
 

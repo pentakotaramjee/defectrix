@@ -117,6 +117,20 @@ public class AuthController {
                 userMap.put("role", "ADMIN");
                 userMap.put("firstName", "System");
                 userMap.put("lastName", "Administrator");
+                // Set ADMIN permissions
+                userMap.put("canViewClients", true);
+                userMap.put("canDownloadClientReports", true);
+                userMap.put("canPrepareReports", true);
+                userMap.put("canEditReports", true);
+                userMap.put("canDownloadReports", true);
+                userMap.put("canAddClientApplications", true);
+                userMap.put("canAccessClients", true);
+                userMap.put("canAccessApplications", true);
+                userMap.put("canAccessTestPlans", true);
+                userMap.put("canAccessVaptReports", true);
+                userMap.put("canViewOnlyVaptReports", true);
+                userMap.put("canAccessDefects", true);
+                userMap.put("canAccessUserManagement", true);
                 response.put("user", userMap);
                 response.put("token", jwtUtil.generateToken("admin", "ADMIN"));
                 logger.info("Login successful for user: {}", username);
@@ -133,6 +147,20 @@ public class AuthController {
                 userMap.put("role", "ADMIN");
                 userMap.put("firstName", "Ramjee");
                 userMap.put("lastName", "Admin");
+                // Set ADMIN permissions
+                userMap.put("canViewClients", true);
+                userMap.put("canDownloadClientReports", true);
+                userMap.put("canPrepareReports", true);
+                userMap.put("canEditReports", true);
+                userMap.put("canDownloadReports", true);
+                userMap.put("canAddClientApplications", true);
+                userMap.put("canAccessClients", true);
+                userMap.put("canAccessApplications", true);
+                userMap.put("canAccessTestPlans", true);
+                userMap.put("canAccessVaptReports", true);
+                userMap.put("canViewOnlyVaptReports", true);
+                userMap.put("canAccessDefects", true);
+                userMap.put("canAccessUserManagement", true);
                 response.put("user", userMap);
                 response.put("token", jwtUtil.generateToken("ramjee", "ADMIN"));
                 logger.info("Login successful for user: {}", username);
@@ -144,6 +172,52 @@ public class AuthController {
             if (userOptional.isPresent()) {
                 User user = userOptional.get();
                 if (user.getIsActive() && password.equals(user.getPasswordHash())) {
+                    // Ensure permissions are set based on role for existing users
+                    if (user.getRole() == User.Role.ADMIN) {
+                        user.setCanViewClients(true);
+                        user.setCanDownloadClientReports(true);
+                        user.setCanPrepareReports(true);
+                        user.setCanEditReports(true);
+                        user.setCanDownloadReports(true);
+                        user.setCanAddClientApplications(true);
+                        user.setCanAccessClients(true);
+                        user.setCanAccessApplications(true);
+                        user.setCanAccessTestPlans(true);
+                        user.setCanAccessVaptReports(true);
+                        user.setCanViewOnlyVaptReports(true);
+                        user.setCanAccessDefects(true);
+                        user.setCanAccessUserManagement(true);
+                    } else if (user.getRole() == User.Role.MANAGER) {
+                        user.setCanViewClients(true);
+                        user.setCanDownloadClientReports(true);
+                        user.setCanPrepareReports(true);
+                        user.setCanEditReports(true);
+                        user.setCanDownloadReports(true);
+                        user.setCanAddClientApplications(true);
+                        user.setCanAccessClients(true);
+                        user.setCanAccessApplications(true);
+                        user.setCanAccessTestPlans(true);
+                        user.setCanAccessVaptReports(true);
+                        user.setCanViewOnlyVaptReports(true);
+                        user.setCanAccessDefects(true);
+                        user.setCanAccessUserManagement(false);
+                    } else if (user.getRole() == User.Role.DEVELOPER) {
+                        user.setCanViewClients(false);
+                        user.setCanDownloadClientReports(false);
+                        user.setCanPrepareReports(false);
+                        user.setCanEditReports(false);
+                        user.setCanDownloadReports(false);
+                        user.setCanAddClientApplications(false);
+                        user.setCanAccessClients(true); // To see assigned clients
+                        user.setCanAccessApplications(true); // To see assigned projects
+                        user.setCanAccessTestPlans(false);
+                        user.setCanAccessVaptReports(false);
+                        user.setCanViewOnlyVaptReports(true); // Only VAPT reports view-only
+                        user.setCanAccessDefects(false);
+                        user.setCanAccessUserManagement(false);
+                    }
+                    userRepository.save(user); // Save updated permissions
+
                     Map<String, Object> response = new HashMap<>();
                     Map<String, Object> userMap = new HashMap<>();
                     userMap.put("id", user.getId());
@@ -152,6 +226,20 @@ public class AuthController {
                     userMap.put("role", user.getRole().toString());
                     userMap.put("firstName", user.getFirstName());
                     userMap.put("lastName", user.getLastName());
+                    // Add permissions
+                    userMap.put("canViewClients", user.getCanViewClients());
+                    userMap.put("canDownloadClientReports", user.getCanDownloadClientReports());
+                    userMap.put("canPrepareReports", user.getCanPrepareReports());
+                    userMap.put("canEditReports", user.getCanEditReports());
+                    userMap.put("canDownloadReports", user.getCanDownloadReports());
+                    userMap.put("canAddClientApplications", user.getCanAddClientApplications());
+                    userMap.put("canAccessClients", user.getCanAccessClients());
+                    userMap.put("canAccessApplications", user.getCanAccessApplications());
+                    userMap.put("canAccessTestPlans", user.getCanAccessTestPlans());
+                    userMap.put("canAccessVaptReports", user.getCanAccessVaptReports());
+                    userMap.put("canViewOnlyVaptReports", user.getCanViewOnlyVaptReports());
+                    userMap.put("canAccessDefects", user.getCanAccessDefects());
+                    userMap.put("canAccessUserManagement", user.getCanAccessUserManagement());
                     response.put("user", userMap);
                     response.put("token", jwtUtil.generateToken(user.getUsername(), user.getRole().toString()));
                     logger.info("Login successful for user: {}", username);

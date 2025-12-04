@@ -29,18 +29,26 @@ export const AuthProvider = ({ children }) => {
     try {
       const token = localStorage.getItem('token')
       if (token) {
-        // Decode JWT token to get user info
-        const payload = JSON.parse(atob(token.split('.')[1]))
-        setUser({
-          id: payload.sub,
-          username: payload.sub,
-          role: payload.role || 'DEVELOPER'
-        })
+        try {
+          // Decode JWT token to get user info
+          const payload = JSON.parse(atob(token.split('.')[1]))
+          setUser({
+            id: payload.sub,
+            username: payload.sub,
+            role: payload.role || 'DEVELOPER'
+          })
+        } catch (decodeError) {
+          // Invalid token, clear it
+          console.warn('Invalid token detected, clearing...')
+          localStorage.removeItem('token')
+          setUser(null)
+        }
       } else {
-        logout()
+        setUser(null)
       }
     } catch (error) {
-      logout()
+      console.error('Token validation error:', error)
+      setUser(null)
     } finally {
       setLoading(false)
     }

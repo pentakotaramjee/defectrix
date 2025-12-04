@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import axios from 'axios'
 import { Plus, Search, Edit, Trash2, Bug, Eye, Filter } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -278,25 +279,41 @@ const Defects = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+    <div className="space-y-8 w-full relative z-0 p-8 min-h-full">
+      {/* Background graphics */}
+      <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 via-transparent to-purple-500/5 rounded-3xl"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-red-400/10 to-transparent rounded-full blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-purple-400/10 to-transparent rounded-full blur-3xl"></div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative"
+      >
+        <div className="text-center py-12">
+          <div className="relative">
+            <Bug className="w-20 h-20 text-red-400 mx-auto mb-6 drop-shadow-2xl" />
+            <div className="absolute -top-2 -right-2 w-4 h-4 bg-red-400/30 rounded-full animate-pulse"></div>
+          </div>
+          <h3 className="text-4xl font-bold text-white mb-3">Defects Management</h3>
+          <p className="text-gray-400 text-lg mb-8">Track and resolve security vulnerabilities with precision</p>
+        </div>
+
+        <div className="flex justify-between items-center mb-6">
           <button
             onClick={() => navigate('/dashboard')}
             className="btn-secondary flex items-center"
           >
             ← Back to Dashboard
           </button>
-          <h1 className="text-2xl font-bold text-white">Defects</h1>
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn-primary flex items-center"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add New Defect
+          </button>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="btn-primary flex items-center"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add New Defect
-        </button>
-      </div>
 
       {/* Filters */}
       <div className="card mb-4">
@@ -779,6 +796,7 @@ const Defects = () => {
           </div>
         </div>
       )}
+      </motion.div>
     </div>
   )
 }

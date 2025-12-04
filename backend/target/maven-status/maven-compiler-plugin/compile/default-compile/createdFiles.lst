@@ -37,6 +37,7 @@ com\defecttracker\entity\Report.class
 com\defecttracker\entity\User$Role.class
 com\defecttracker\entity\Defect$Status.class
 com\defecttracker\repository\VaptTestCaseRepository.class
+com\defecttracker\entity\User$1.class
 com\defecttracker\repository\ReportRepository.class
 com\defecttracker\repository\VaptReportRepository.class
 com\defecttracker\service\NotificationService.class
