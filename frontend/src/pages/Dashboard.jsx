@@ -56,7 +56,7 @@ const Dashboard = () => {
     confirmPassword: '',
     firstName: '',
     lastName: '',
-    role: 'CLIENT'
+    role: 'DEVELOPER'
   })
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -142,12 +142,30 @@ const Dashboard = () => {
 
     setRegistrationLoading(true)
     try {
-      // Note: Registration API endpoint would need to be implemented
-      // For now, just show success message
-      alert('Registration functionality is currently disabled. Only admin users are supported in this system.')
+      const response = await axios.post('/api/auth/register', {
+        username: registrationForm.username,
+        email: registrationForm.email,
+        password: registrationForm.password,
+        firstName: registrationForm.firstName,
+        lastName: registrationForm.lastName,
+        role: registrationForm.role
+      })
+
+      alert('User is successfully registered')
+      // Reset form
+      setRegistrationForm({
+        username: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        firstName: '',
+        lastName: '',
+        role: 'DEVELOPER'
+      })
     } catch (error) {
       console.error('Registration failed:', error)
-      alert('Registration failed. Please try again.')
+      const message = error.response?.data?.error || 'Registration failed. Please try again.'
+      alert(message)
     } finally {
       setRegistrationLoading(false)
     }
@@ -437,9 +455,9 @@ const Dashboard = () => {
                       onChange={(e) => setRegistrationForm({...registrationForm, role: e.target.value})}
                       className="w-full px-4 py-3 bg-dark-700/50 border border-dark-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-400/50 transition-all duration-200"
                     >
-                      <option value="CLIENT">Client</option>
-                      <option value="TESTER">Tester</option>
-                      <option value="ADMIN">Administrator</option>
+                      <option value="DEVELOPER">Developer</option>
+                      <option value="MANAGER">Manager</option>
+                      <option value="ADMIN">Admin</option>
                     </select>
                   </div>
 
@@ -492,16 +510,6 @@ const Dashboard = () => {
                     </div>
                   </div>
 
-                  <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <AlertTriangle className="w-5 h-5 text-yellow-400" />
-                      <span className="text-yellow-400 font-semibold">System Notice</span>
-                    </div>
-                    <p className="text-yellow-300 text-sm">
-                      User registration is currently disabled in this demo system. Only admin users are supported for security purposes. Contact your system administrator to create new accounts.
-                    </p>
-                  </div>
-
                   <button
                     type="submit"
                     disabled={registrationLoading}
@@ -521,41 +529,6 @@ const Dashboard = () => {
                   </button>
                 </form>
 
-                <div className="mt-8 pt-6 border-t border-dark-700/50">
-                  <div className="text-center">
-                    <h5 className="text-lg font-semibold text-white mb-4">Current Admin Users</h5>
-                    <div className="space-y-3 text-sm">
-                      <div className="bg-dark-700/50 rounded-lg p-3 border border-dark-600/30">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
-                              <Shield className="w-4 h-4 text-white" />
-                            </div>
-                            <div>
-                              <p className="text-white font-medium">admin</p>
-                              <p className="text-gray-400 text-xs">Administrator</p>
-                            </div>
-                          </div>
-                          <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Active</span>
-                        </div>
-                      </div>
-                      <div className="bg-dark-700/50 rounded-lg p-3 border border-dark-600/30">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                              <Users className="w-4 h-4 text-white" />
-                            </div>
-                            <div>
-                              <p className="text-white font-medium">ramjee</p>
-                              <p className="text-gray-400 text-xs">Administrator</p>
-                            </div>
-                          </div>
-                          <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Active</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </motion.div>
@@ -695,7 +668,7 @@ const Dashboard = () => {
                       <th className="text-center py-3 px-4 text-gray-300 font-semibold">Info</th>
                       <th className="text-center py-3 px-4 text-gray-300 font-semibold">Total Vulnerabilities Count</th>
                       <th className="text-center py-3 px-4 text-gray-300 font-semibold">Reported Date</th>
-                      <th className="text-center py-3 px-4 text-gray-300 font-semibold">Last Tested Date</th>
+                      <th className="text-center py-3 px-4 text-gray-300 font-semibold">Last Edit Date</th>
                       <th className="text-center py-3 px-4 text-gray-300 font-semibold">Expire Date</th>
                     </tr>
                   </thead>
@@ -718,7 +691,7 @@ const Dashboard = () => {
                           {item.reportedDate ? new Date(item.reportedDate).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="py-3 px-4 text-center text-gray-300">
-                          {item.lastTestedDate ? new Date(item.lastTestedDate).toLocaleDateString() : 'N/A'}
+                          {item.lastEditDate ? new Date(item.lastEditDate).toLocaleDateString() : 'N/A'}
                         </td>
                         <td className="py-3 px-4 text-center text-gray-300">
                           {item.expireDate ? new Date(item.expireDate).toLocaleDateString() : 'N/A'}

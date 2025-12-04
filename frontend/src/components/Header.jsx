@@ -1,10 +1,13 @@
 import { useAuth } from '../hooks/useAuth'
-import { LogOut, User, Shield, Settings } from 'lucide-react'
+import { LogOut, User, Shield, Settings, Menu } from 'lucide-react'
 import { motion } from 'framer-motion'
 import NotificationBell from './NotificationBell'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth()
+  const [navMenuOpen, setNavMenuOpen] = useState(false)
 
   return (
     <motion.header
@@ -43,6 +46,88 @@ const Header = ({ onMenuClick }) => {
                 <p className="text-xs text-gray-400 -mt-1">VAPT Portal</p>
               </div>
             </div>
+
+            {/* Desktop Navigation Menu */}
+            <div className="hidden lg:block relative">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setNavMenuOpen(!navMenuOpen)}
+                className="flex items-center space-x-2 px-3 py-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200 backdrop-blur-sm"
+              >
+                <Menu className="w-5 h-5" />
+                <span className="text-sm font-medium">Menu</span>
+              </motion.button>
+
+              {/* Navigation Dropdown */}
+              {navMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="absolute top-full left-0 mt-2 w-48 bg-dark-800/95 backdrop-blur-xl rounded-lg border border-dark-700/50 shadow-xl z-50"
+                >
+                  <div className="p-2 space-y-1">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <Shield className="w-4 h-4" />
+                      <span>Dashboard</span>
+                    </Link>
+                    <Link
+                      to="/clients"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>Clients</span>
+                    </Link>
+                    <Link
+                      to="/applications"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <Settings className="w-4 h-4" />
+                      <span>Applications</span>
+                    </Link>
+                    <Link
+                      to="/test-plans"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <Menu className="w-4 h-4" />
+                      <span>Test Plans</span>
+                    </Link>
+                    <Link
+                      to="/vapt-reports"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <Shield className="w-4 h-4" />
+                      <span>VAPT Reports</span>
+                    </Link>
+                    <Link
+                      to="/defects"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>Defects</span>
+                    </Link>
+                    <Link
+                      to="/user-management"
+                      onClick={() => setNavMenuOpen(false)}
+                      className="flex items-center space-x-3 px-3 py-2 text-sm text-gray-300 hover:text-white hover:bg-dark-700/50 rounded-md transition-colors duration-200"
+                    >
+                      <User className="w-4 h-4" />
+                      <span>UM</span>
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center space-x-4">
@@ -54,7 +139,7 @@ const Header = ({ onMenuClick }) => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => window.location.href = '/settings'}
-              className="p-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200 backdrop-blur-sm"
+              className="lg:hidden p-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200 backdrop-blur-sm"
             >
               <Settings className="w-5 h-5" />
             </motion.button>
@@ -78,7 +163,8 @@ const Header = ({ onMenuClick }) => {
                   <div className="flex items-center space-x-2">
                     <span className={`text-xs px-2 py-1 rounded-full font-medium ${
                       user?.role === 'ADMIN' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                      user?.role === 'TESTER' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                      user?.role === 'MANAGER' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                      user?.role === 'DEVELOPER' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
                       'bg-gray-500/20 text-gray-400 border border-gray-500/30'
                     }`}>
                       {user?.role}

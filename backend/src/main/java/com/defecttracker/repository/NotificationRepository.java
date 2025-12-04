@@ -31,4 +31,11 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
         @Param("reportId") Long reportId,
         @Param("days") Integer days
     );
+
+    @Query("SELECT n FROM Notification n WHERE n.vaptReport.id = :reportId AND n.type = :type AND DATE(n.createdAt) = :date")
+    List<Notification> findByVaptReportIdAndTypeAndCreatedAtDate(
+        @Param("reportId") Long reportId,
+        @Param("type") Notification.NotificationType type,
+        @Param("date") java.time.LocalDate date
+    );
 }

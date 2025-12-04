@@ -11,7 +11,7 @@ CREATE TABLE users (
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('ADMIN', 'TESTER', 'CLIENT') NOT NULL DEFAULT 'CLIENT',
+    role ENUM('ADMIN', 'MANAGER', 'DEVELOPER') NOT NULL DEFAULT 'DEVELOPER',
     first_name VARCHAR(50),
     last_name VARCHAR(50),
     is_active BOOLEAN DEFAULT TRUE,
@@ -138,8 +138,8 @@ CREATE TABLE reports (
 -- Insert sample data (passwords are BCrypt hashed for 'password')
 INSERT INTO users (username, email, password_hash, role, first_name, last_name) VALUES
 ('admin', 'admin@defecttracker.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'ADMIN', 'System', 'Administrator'),
-('tester1', 'tester1@defecttracker.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'TESTER', 'John', 'Tester'),
-('client1', 'client1@company.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'CLIENT', 'Jane', 'Client');
+('tester1', 'tester1@defecttracker.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'MANAGER', 'John', 'Tester'),
+('client1', 'client1@company.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'DEVELOPER', 'Jane', 'Client');
 
 INSERT INTO clients (client_name, company_name, email, contact_number, description, added_by) VALUES
 ('John Doe', 'TechCorp Inc.', 'john.doe@techcorp.com', '+1-555-0123', 'Leading technology company', 1),

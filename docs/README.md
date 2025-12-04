@@ -220,30 +220,210 @@ See `database/er_diagram.md` for detailed entity relationships.
 
 ## 🚀 Deployment
 
-### Production Deployment
+### Production Deployment on AWS EC2
 
-1. **Build and deploy the application**
-   - Configure your production environment with MySQL database
-   - Set appropriate environment variables for database connection, JWT secrets, etc.
-   - Deploy backend and frontend to your preferred hosting platform
+#### Prerequisites
+- AWS EC2 instance (Ubuntu 20.04+ recommended)
+- Domain configured with subdomain (e.g., defectrix.cyberlynk.in pointing to EC2 public IP 13.233.83.63)
+- MySQL installed on EC2 or AWS RDS
+
+#### 1. Server Setup
+```bash
+# Update system
+sudo apt update && sudo apt upgrade -y
+
+# Install Java 17
+sudo apt install openjdk-17-jdk -y
+
+# Install Maven
+sudo apt install maven -y
+
+# Install Node.js 18+
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Install MySQL (if not using RDS)
+sudo apt install mysql-server -y
+sudo mysql_secure_installation
+
+# Create database
+sudo mysql -u root -p
+CREATE DATABASE defecttracker;
+CREATE USER 'defectuser'@'localhost' IDENTIFIED BY 'your_secure_password';
+GRANT ALL PRIVILEGES ON defecttracker.* TO 'defectuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+#### 2. Deploy Application
+```bash
+# Clone repository
+git clone <your-repo-url>
+cd defect-tracker
+
+# Set environment variables
+export DB_HOST=localhost:3306
+export DB_NAME=defecttracker
+export DB_USERNAME=defectuser
+export DB_PASSWORD=your_secure_password
+export JWT_SECRET=your_256_bit_secret_key_here
+export SERVER_PORT=8082
+
+# Build backend
+cd backend
+mvn clean package -DskipTests
+
+# Run backend
+java -jar target/d-e-f-e-c-t-r-i-x-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod &
+
+# Build frontend
+cd ../frontend
+npm install
+npm run build
+
+# Copy frontend build to nginx
+sudo cp -r dist/* /var/www/defectrix/
+```
+
+#### 3. Nginx Configuration
+```bash
+# Install nginx
+sudo apt install nginx -y
+
+# Create nginx config for subdomain
+sudo nano /etc/nginx/sites-available/defectrix.cyberlynk.in
+```
+
+Add the following configuration:
+```nginx
+server {
+    listen 80;
+    server_name defectrix.cyberlynk.in;
+
+    root /var/www/defectrix;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api {
+        proxy_pass http://localhost:8082;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+    add_header Content-Security-Policy "default-src 'self' http: https: data: blob: 'unsafe-inline'" always;
+}
+
+server {
+    listen 80;
+    server_name www.defectrix.cyberlynk.in;
+    return 301 $scheme://defectrix.cyberlynk.in$request_uri;
+}
+```
+
+```bash
+# Enable site
+sudo ln -s /etc/nginx/sites-available/defectrix.cyberlynk.in /etc/nginx/sites-enabled/
+
+# Remove default site
+sudo rm /etc/nginx/sites-enabled/default
+
+# Test nginx config
+sudo nginx -t
+
+# Restart nginx
+sudo systemctl restart nginx
+sudo systemctl enable nginx
+```
+
+#### 4. SSL Configuration (Let's Encrypt)
+```bash
+# Install certbot
+sudo apt install snapd -y
+sudo snap install core; sudo snap refresh core
+sudo snap install --classic certbot
+sudo ln -s /snap/bin/certbot /usr/bin/certbot
+
+# Get SSL certificate
+sudo certbot --nginx -d defectrix.cyberlynk.in
+
+# Set up auto-renewal
+sudo crontab -e
+# Add: 0 12 * * * /usr/bin/certbot renew --quiet
+```
+
+#### 5. Firewall Configuration
+```bash
+sudo ufw allow OpenSSH
+sudo ufw allow 'Nginx Full'
+sudo ufw --force enable
+```
+
+#### 6. Process Management (Optional - PM2 for backend)
+```bash
+# Install PM2
+sudo npm install -g pm2
+
+# Create ecosystem file
+nano ecosystem.config.js
+```
+
+```javascript
+module.exports = {
+  apps: [{
+    name: 'defectrix-backend',
+    script: 'java',
+    args: '-jar target/d-e-f-e-c-t-r-i-x-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod',
+    cwd: '/path/to/backend',
+    env: {
+      DB_HOST: 'localhost:3306',
+      DB_NAME: 'defecttracker',
+      DB_USERNAME: 'defectuser',
+      DB_PASSWORD: 'your_secure_password',
+      JWT_SECRET: 'your_256_bit_secret_key_here',
+      SERVER_PORT: '8082'
+    }
+  }]
+};
+
+# Start with PM2
+pm2 start ecosystem.config.js
+pm2 save
+pm2 startup
+```
 
 ### Environment Variables
 
-Create `.env` file for production:
+For production, set these environment variables:
 
-```env
+```bash
 # Database
-MYSQL_ROOT_PASSWORD=your_secure_password
-MYSQL_USER=defectuser
-MYSQL_PASSWORD=your_secure_password
+DB_HOST=localhost:3306
+DB_NAME=defecttracker
+DB_USERNAME=defectuser
+DB_PASSWORD=your_secure_password
 
 # JWT
 JWT_SECRET=your_256_bit_secret_key_here
 JWT_EXPIRATION=86400000
 
+# Server
+SERVER_PORT=8082
+
 # Email (optional)
-SPRING_MAIL_USERNAME=your-email@gmail.com
-SPRING_MAIL_PASSWORD=your-app-password
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=your-email@gmail.com
+MAIL_PASSWORD=your-app-password
 ```
 
 ## 🔮 Future Enhancements

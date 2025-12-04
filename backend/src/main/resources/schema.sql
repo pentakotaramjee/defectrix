@@ -7,15 +7,31 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('ADMIN', 'TESTER', 'CLIENT') NOT NULL DEFAULT 'CLIENT',
+    role ENUM('ADMIN', 'MANAGER', 'DEVELOPER') NOT NULL DEFAULT 'DEVELOPER',
     first_name VARCHAR(50),
     last_name VARCHAR(50),
     is_active BOOLEAN DEFAULT TRUE,
+    -- Permission flags
+    can_view_clients BOOLEAN DEFAULT FALSE,
+    can_download_client_reports BOOLEAN DEFAULT FALSE,
+    can_prepare_reports BOOLEAN DEFAULT FALSE,
+    can_edit_reports BOOLEAN DEFAULT FALSE,
+    can_download_reports BOOLEAN DEFAULT FALSE,
+    can_add_client_applications BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_username (username),
     INDEX idx_email (email),
     INDEX idx_role (role)
+);
+
+-- User-Client access table for many-to-many relationship
+CREATE TABLE IF NOT EXISTS user_client_access (
+    user_id BIGINT NOT NULL,
+    client_id BIGINT NOT NULL,
+    PRIMARY KEY (user_id, client_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
 );
 
 -- Clients table

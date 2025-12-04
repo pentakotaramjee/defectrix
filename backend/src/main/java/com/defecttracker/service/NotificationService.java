@@ -25,9 +25,9 @@ public class NotificationService {
 
     /**
      * Scheduled task to check for report expiry notifications
-     * Runs every hour
+     * Runs every day at midnight
      */
-    @Scheduled(fixedRate = 3600000) // 1 hour in milliseconds
+    @Scheduled(cron = "0 0 0 * * ?") // Every day at midnight
     @Transactional
     public void checkReportExpiryNotifications() {
         System.out.println("Checking for report expiry notifications...");
@@ -48,27 +48,23 @@ public class NotificationService {
      */
     @Transactional
     public void checkAndCreateExpiryNotification(VaptReport report) {
-        if (report.getAssessmentDate() == null) {
+        LocalDate expiryDate = report.getExpiryDate() != null ? report.getExpiryDate() :
+            (report.getAssessmentDate() != null ? report.getAssessmentDate().plusMonths(6) : null);
+        if (expiryDate == null) {
             return;
         }
 
-        LocalDate expiryDate = report.getAssessmentDate().plusMonths(6);
         LocalDate today = LocalDate.now();
         long daysUntilExpiry = ChronoUnit.DAYS.between(today, expiryDate);
 
-        // Define notification thresholds: 7, 5, 3, 2, 1 days before expiry
-        int[] thresholds = {7, 5, 3, 2, 1};
+        // Send daily notifications for reports expiring within 10 days
+        if (daysUntilExpiry <= 10 && daysUntilExpiry >= 0) {
+            // Check if notification already sent today
+            List<Notification> todayNotifications = notificationRepository
+                .findByVaptReportIdAndTypeAndCreatedAtDate(report.getId(), Notification.NotificationType.REPORT_EXPIRY_WARNING, today);
 
-        for (int threshold : thresholds) {
-            if (daysUntilExpiry == threshold) {
-                // Check if notification already exists for this report and threshold
-                List<Notification> existingNotifications = notificationRepository
-                    .findByVaptReportIdAndDaysUntilExpiryAndType(report.getId(), threshold);
-
-                if (existingNotifications.isEmpty()) {
-                    createExpiryWarningNotification(report, threshold);
-                }
-                break; // Only create one notification per threshold
+            if (todayNotifications.isEmpty()) {
+                createExpiryWarningNotification(report, (int) daysUntilExpiry);
             }
         }
 

@@ -9,7 +9,7 @@ export default defineConfig({
     port: 3001,
     proxy: {
       '/api': {
-        target: 'http://192.168.1.232:8081',
+        target: 'http://192.168.1.232:8082',
         changeOrigin: true,
         secure: false,
         configure: (proxy, options) => {

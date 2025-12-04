@@ -10,7 +10,8 @@ import {
   X,
   ChevronRight,
   Activity,
-  Zap
+  Zap,
+  UserCog
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 
@@ -72,6 +73,15 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       color: 'text-red-400',
       bgColor: 'bg-red-500/10',
       description: 'Security Issues'
+    },
+    {
+      path: '/user-management',
+      label: 'UM',
+      icon: UserCog,
+      // Admin user has access to all
+      color: 'text-purple-400',
+      bgColor: 'bg-purple-500/10',
+      description: 'User Management'
     }
   ]
 
@@ -97,7 +107,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         animate={{ x: isOpen ? 0 : -320 }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
         className={`
-          fixed inset-y-0 left-0 z-50 w-80 bg-gradient-to-b from-dark-900 via-dark-800 to-dark-900 border-r border-dark-700/50 backdrop-blur-xl shadow-2xl lg:translate-x-0 lg:static lg:inset-0 lg:top-0 lg:h-screen overflow-hidden
+          fixed inset-y-0 left-0 z-50 w-80 bg-gradient-to-b from-dark-900 via-dark-800 to-dark-900 border-r border-dark-700/50 backdrop-blur-xl shadow-2xl overflow-hidden
+          lg:translate-x-0 lg:static lg:inset-0 lg:top-0 lg:h-screen
+          ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
       >
         {/* Animated background */}
@@ -121,7 +133,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => setIsOpen(false)}
-              className="lg:hidden p-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200"
+              className="p-2 rounded-lg bg-dark-700/50 border border-dark-600/50 text-gray-400 hover:text-white hover:bg-dark-700/70 transition-all duration-200"
             >
               <X className="w-5 h-5" />
             </motion.button>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Shield, Eye, EyeOff, Lock, User, Zap, Activity } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -209,6 +209,14 @@ const Login = () => {
               </motion.button>
             </form>
 
+            <div className="text-center mt-6">
+              <p className="text-gray-400 text-sm">
+                Don't have an account?{' '}
+                <Link to="/register" className="text-cyan-400 hover:text-cyan-300 transition-colors duration-200">
+                  Sign up here
+                </Link>
+              </p>
+            </div>
           </div>
         </motion.div>
 

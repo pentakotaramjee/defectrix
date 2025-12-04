@@ -40,7 +40,65 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    // Registration removed - only admin user needed
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody Map<String, String> userData) {
+        logger.info("AuthController.register() called with username: {}", userData.get("username"));
+        try {
+            String username = userData.get("username");
+            String email = userData.get("email");
+            String password = userData.get("password");
+            String firstName = userData.get("firstName");
+            String lastName = userData.get("lastName");
+            String roleStr = userData.get("role");
+
+            // Validate required fields
+            if (username == null || email == null || password == null || firstName == null || lastName == null) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "All fields are required");
+                return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            // Check if username already exists
+            if (userRepository.findByUsername(username).isPresent()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Username already exists");
+                return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            // Check if email already exists
+            if (userRepository.findByEmail(email).isPresent()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Email already exists");
+                return ResponseEntity.badRequest().body(errorResponse);
+            }
+
+            // Set default role if not provided
+            User.Role role = User.Role.DEVELOPER;
+            if (roleStr != null) {
+                try {
+                    role = User.Role.valueOf(roleStr.toUpperCase());
+                } catch (IllegalArgumentException e) {
+                    Map<String, String> errorResponse = new HashMap<>();
+                    errorResponse.put("error", "Invalid role. Valid roles: ADMIN, MANAGER, DEVELOPER");
+                    return ResponseEntity.badRequest().body(errorResponse);
+                }
+            }
+
+            // Create new user
+            User newUser = new User(username, email, password, role, firstName, lastName);
+            userRepository.save(newUser);
+
+            Map<String, String> response = new HashMap<>();
+            response.put("message", "User registered successfully");
+            logger.info("User registered successfully: {}", username);
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            logger.error("Registration failed: {}", e.getMessage());
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Registration failed");
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {

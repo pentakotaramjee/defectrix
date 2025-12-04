@@ -28,6 +28,7 @@ com\defecttracker\util\JwtUtil.class
 com\defecttracker\entity\VaptTestCase$Status.class
 com\defecttracker\entity\VaptReport$Status.class
 com\defecttracker\service\AuthService.class
+com\defecttracker\controller\UserController.class
 com\defecttracker\entity\Notification$NotificationType.class
 com\defecttracker\entity\Defect$Severity.class
 com\defecttracker\controller\NotificationController.class

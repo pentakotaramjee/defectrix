@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Clients from './pages/Clients'
 import Applications from './pages/Applications'
@@ -9,6 +10,7 @@ import VaptReports from './pages/VaptReports'
 import Defects from './pages/Defects'
 import Settings from './pages/Settings'
 import Notifications from './pages/Notifications'
+import UserManagement from './pages/UserManagement'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import { AuthProvider, useAuth } from './hooks/useAuth'
@@ -16,7 +18,7 @@ import { AuthProvider, useAuth } from './hooks/useAuth'
 function AppContent() {
   const { user, loading } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const showSidebar = false
+  const showSidebar = true
 
   if (loading) {
     return (
@@ -27,7 +29,13 @@ function AppContent() {
   }
 
   if (!user) {
-    return <Login />
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
   }
 
   // Admin user has access to all routes
@@ -36,7 +44,7 @@ function AppContent() {
     <div className="min-h-screen bg-dark-900 flex">
       {showSidebar && <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />}
       <div className="flex-1 flex flex-col">
-        <Header onMenuClick={() => setSidebarOpen(true)} />
+        <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
         <main className="flex-1 p-6">
           <Routes>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -49,6 +57,7 @@ function AppContent() {
             <Route path="/test-plans" element={<TestPlans />} />
             <Route path="/vapt-reports" element={<VaptReports />} />
             <Route path="/defects" element={<Defects />} />
+            <Route path="/user-management" element={<UserManagement />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>

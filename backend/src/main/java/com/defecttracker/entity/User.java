@@ -2,6 +2,8 @@ package com.defecttracker.entity;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -39,8 +41,35 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // Permissions
+    @Column(name = "can_view_clients", nullable = false)
+    private Boolean canViewClients = false;
+
+    @Column(name = "can_download_client_reports", nullable = false)
+    private Boolean canDownloadClientReports = false;
+
+    @Column(name = "can_prepare_reports", nullable = false)
+    private Boolean canPrepareReports = false;
+
+    @Column(name = "can_edit_reports", nullable = false)
+    private Boolean canEditReports = false;
+
+    @Column(name = "can_download_reports", nullable = false)
+    private Boolean canDownloadReports = false;
+
+    @Column(name = "can_add_client_applications", nullable = false)
+    private Boolean canAddClientApplications = false;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "user_client_access",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "client_id")
+    )
+    private List<Client> accessibleClients = new ArrayList<>();
+
     public enum Role {
-        ADMIN, TESTER, CLIENT
+        ADMIN, MANAGER, DEVELOPER
     }
 
     // Default constructor
@@ -57,6 +86,14 @@ public class User {
         this.isActive = true;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
+        // Default permissions
+        this.canViewClients = false;
+        this.canDownloadClientReports = false;
+        this.canPrepareReports = false;
+        this.canEditReports = false;
+        this.canDownloadReports = false;
+        this.canAddClientApplications = false;
+        this.accessibleClients = new ArrayList<>();
     }
 
     // Getters and Setters
@@ -138,5 +175,61 @@ public class User {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Boolean getCanViewClients() {
+        return canViewClients;
+    }
+
+    public void setCanViewClients(Boolean canViewClients) {
+        this.canViewClients = canViewClients;
+    }
+
+    public Boolean getCanDownloadClientReports() {
+        return canDownloadClientReports;
+    }
+
+    public void setCanDownloadClientReports(Boolean canDownloadClientReports) {
+        this.canDownloadClientReports = canDownloadClientReports;
+    }
+
+    public Boolean getCanPrepareReports() {
+        return canPrepareReports;
+    }
+
+    public void setCanPrepareReports(Boolean canPrepareReports) {
+        this.canPrepareReports = canPrepareReports;
+    }
+
+    public Boolean getCanEditReports() {
+        return canEditReports;
+    }
+
+    public void setCanEditReports(Boolean canEditReports) {
+        this.canEditReports = canEditReports;
+    }
+
+    public Boolean getCanDownloadReports() {
+        return canDownloadReports;
+    }
+
+    public void setCanDownloadReports(Boolean canDownloadReports) {
+        this.canDownloadReports = canDownloadReports;
+    }
+
+    public Boolean getCanAddClientApplications() {
+        return canAddClientApplications;
+    }
+
+    public void setCanAddClientApplications(Boolean canAddClientApplications) {
+        this.canAddClientApplications = canAddClientApplications;
+    }
+
+    public List<Client> getAccessibleClients() {
+        return accessibleClients;
+    }
+
+    public void setAccessibleClients(List<Client> accessibleClients) {
+        this.accessibleClients = accessibleClients;
     }
 }

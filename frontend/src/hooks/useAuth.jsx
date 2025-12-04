@@ -34,7 +34,7 @@ export const AuthProvider = ({ children }) => {
         setUser({
           id: payload.sub,
           username: payload.sub,
-          role: payload.role || 'CLIENT'
+          role: payload.role || 'DEVELOPER'
         })
       } else {
         logout()
@@ -73,6 +73,25 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  const register = async (userData) => {
+    try {
+      console.log('Frontend register attempt for user:', userData.username)
+      const response = await axios.post('/api/auth/register', userData)
+
+      console.log('Register response status:', response.status)
+      console.log('Register response data:', response.data)
+
+      toast.success('Registration successful! Please login.')
+      return { success: true }
+    } catch (error) {
+      console.error('Register error:', error)
+      console.error('Error response:', error.response)
+      const message = error.response?.data?.error || 'Registration failed'
+      toast.error(message)
+      return { success: false, error: message }
+    }
+  }
+
   const logout = () => {
     localStorage.removeItem('token')
     delete axios.defaults.headers.common['Authorization']
@@ -83,6 +102,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     login,
+    register,
     logout,
     loading
   }

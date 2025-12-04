@@ -174,23 +174,23 @@ public class DashboardService {
                     .orElse(null);
                 clientData.put("reportedDate", earliestReport);
 
-                // Last Tested Date: latest endDate or updatedAt
-                LocalDateTime latestTest = reports.stream()
-                    .map(r -> r.getEndDate() != null ? r.getEndDate().atStartOfDay() : r.getUpdatedAt())
+                // Last Edit Date: latest updatedAt
+                LocalDateTime lastEditDate = reports.stream()
+                    .map(VaptReport::getUpdatedAt)
                     .max(LocalDateTime::compareTo)
                     .orElse(null);
-                clientData.put("lastTestedDate", latestTest);
+                clientData.put("lastEditDate", lastEditDate);
 
-                // Expire Date: latest endDate (for now)
-                LocalDate latestEndDate = reports.stream()
-                    .filter(r -> r.getEndDate() != null)
-                    .map(VaptReport::getEndDate)
+                // Expire Date: latest expiryDate from reports
+                LocalDate latestExpiryDate = reports.stream()
+                    .filter(r -> r.getExpiryDate() != null)
+                    .map(VaptReport::getExpiryDate)
                     .max(LocalDate::compareTo)
                     .orElse(null);
-                clientData.put("expireDate", latestEndDate);
+                clientData.put("expireDate", latestExpiryDate);
             } else {
                 clientData.put("reportedDate", null);
-                clientData.put("lastTestedDate", null);
+                clientData.put("lastEditDate", null);
                 clientData.put("expireDate", null);
             }
 
