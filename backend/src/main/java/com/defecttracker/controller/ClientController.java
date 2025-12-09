@@ -3,13 +3,13 @@ package com.defecttracker.controller;
 import com.defecttracker.entity.Client;
 import com.defecttracker.entity.User;
 import com.defecttracker.repository.UserRepository;
+import com.defecttracker.service.AuthService;
 import com.defecttracker.service.ClientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -31,6 +31,9 @@ public class ClientController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private AuthService authService;
+
     @PostMapping
     public ResponseEntity<Client> createClient(@RequestBody Client client) {
         Client createdClient = clientService.createClient(client);
@@ -51,31 +54,27 @@ public class ClientController {
 
     @GetMapping
     public ResponseEntity<List<Client>> getAllClients() {
+        // Check if current user has access to clients
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        // Allow access if user can access clients OR can view VAPT reports (for assigned projects)
+        if (!currentUser.getCanAccessClients() && !currentUser.getCanViewOnlyVaptReports()) {
+            return ResponseEntity.status(403).build();
+        }
+
         List<Client> clients = clientService.getAllClients();
 
-        // Get current user for permission filtering
-        try {
-            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null && authentication.isAuthenticated()) {
-                String username = authentication.getName();
-                Optional<User> userOptional = userRepository.findByUsername(username);
-                if (userOptional.isPresent()) {
-                    User currentUser = userOptional.get();
-
-                    // For view-only VAPT reports users, filter to only accessible clients
-                    if (!currentUser.getCanAccessClients() && currentUser.getCanViewOnlyVaptReports()) {
-                        List<Long> accessibleClientIds = currentUser.getAccessibleClients().stream()
-                                .map(Client::getId)
-                                .collect(Collectors.toList());
-                        clients = clients.stream()
-                                .filter(client -> accessibleClientIds.contains(client.getId()))
-                                .collect(Collectors.toList());
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // If user authentication fails, return all clients (fallback for admin)
-            System.out.println("Could not get current user for client filtering: " + e.getMessage());
+        // Filter to only accessible clients for non-admin users
+        if (currentUser.getRole() != User.Role.ADMIN) {
+            List<Long> accessibleClientIds = currentUser.getAccessibleClients().stream()
+                    .map(Client::getId)
+                    .collect(Collectors.toList());
+            clients = clients.stream()
+                    .filter(client -> accessibleClientIds.contains(client.getId()))
+                    .collect(Collectors.toList());
         }
 
         return ResponseEntity.ok(clients);
@@ -99,6 +98,12 @@ public class ClientController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Client> updateClient(@PathVariable Long id, @RequestBody Client client) {
+        // Check if current user has access to clients
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || !currentUser.getCanAccessClients()) {
+            return ResponseEntity.status(403).build();
+        }
+
         try {
             Client updatedClient = clientService.updateClient(id, client);
             return ResponseEntity.ok(updatedClient);
@@ -109,6 +114,12 @@ public class ClientController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClient(@PathVariable Long id) {
+        // Check if current user has access to clients
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || !currentUser.getCanAccessClients()) {
+            return ResponseEntity.status(403).build();
+        }
+
         clientService.deleteClient(id);
         return ResponseEntity.noContent().build();
     }

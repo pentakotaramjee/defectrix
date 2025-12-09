@@ -83,6 +83,7 @@ const VaptReports = () => {
   const canEditVaptReports = currentUser?.canAccessVaptReports || false
   const canViewOnlyVaptReports = currentUser?.canViewOnlyVaptReports || false
   const hasVaptAccess = canEditVaptReports || canViewOnlyVaptReports
+  const isViewOnlyUser = canViewOnlyVaptReports && !canEditVaptReports
 
   useEffect(() => {
     if (selectedClient) {
@@ -651,6 +652,20 @@ const VaptReports = () => {
     }
   }
 
+  const handleViewReport = async (reportId) => {
+    try {
+      const response = await vaptReportsAPI.viewHtmlReport(reportId);
+      // Create a blob URL and open in new tab
+      const blob = new Blob([response.data], { type: 'text/html' });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      toast.success('HTML report opened in new tab');
+    } catch (error) {
+      console.error('Failed to view HTML report:', error);
+      toast.error('Failed to view HTML report');
+    }
+  }
+
   const handleEditTestCase = async (testCase) => {
     setEditingTestCase(testCase)
     try {
@@ -1017,13 +1032,15 @@ const VaptReports = () => {
           </div>
 
           <div className="flex justify-end mt-6">
-            <button
-              onClick={handleSaveReportConfig}
-              className={`btn-primary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
-              disabled={isReportExpired}
-            >
-              {isReportExpired ? 'Cannot Save - Report Expired' : 'Save Configuration'}
-            </button>
+            {!isViewOnlyUser && (
+              <button
+                onClick={handleSaveReportConfig}
+                className={`btn-primary ${isReportExpired ? 'opacity-50 cursor-not-allowed' : ''}`}
+                disabled={isReportExpired}
+              >
+                {isReportExpired ? 'Cannot Save - Report Expired' : 'Save Configuration'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -1059,74 +1076,78 @@ const VaptReports = () => {
                 {editingTestCase.status}
               </span>
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={async () => {
-                    const newStatus = 'OPEN';
-                    setEditingTestCase({...editingTestCase, vulnerabilityStatus: newStatus});
-                    try {
-                      const updateData = {
-                        description: document.getElementById('edit-description')?.value || editingTestCase.description || '',
-                        testProcedure: document.getElementById('edit-testProcedure')?.value || editingTestCase.testProcedure || '',
-                        vulnerabilityStatus: newStatus
-                      };
-                      console.log('Updating test case to OPEN:', updateData);
-                      await vaptReportsAPI.updateTestCase(editingTestCase.id, updateData);
-                      toast.success('Vulnerability status updated to Open');
-                      // Refresh the editing test case data
-                      const freshTestCases = await fetchTestCases(vaptReport.id);
-                      const updatedTestCase = freshTestCases.find(tc => tc.id === editingTestCase.id);
-                      if (updatedTestCase) {
-                        setEditingTestCase(updatedTestCase);
+                {!isViewOnlyUser && (
+                  <button
+                    onClick={async () => {
+                      const newStatus = 'OPEN';
+                      setEditingTestCase({...editingTestCase, vulnerabilityStatus: newStatus});
+                      try {
+                        const updateData = {
+                          description: document.getElementById('edit-description')?.value || editingTestCase.description || '',
+                          testProcedure: document.getElementById('edit-testProcedure')?.value || editingTestCase.testProcedure || '',
+                          vulnerabilityStatus: newStatus
+                        };
+                        console.log('Updating test case to OPEN:', updateData);
+                        await vaptReportsAPI.updateTestCase(editingTestCase.id, updateData);
+                        toast.success('Vulnerability status updated to Open');
+                        // Refresh the editing test case data
+                        const freshTestCases = await fetchTestCases(vaptReport.id);
+                        const updatedTestCase = freshTestCases.find(tc => tc.id === editingTestCase.id);
+                        if (updatedTestCase) {
+                          setEditingTestCase(updatedTestCase);
+                        }
+                      } catch (error) {
+                        console.error('Failed to update vulnerability status:', error);
+                        toast.error('Failed to update vulnerability status');
+                        // Revert on error
+                        setEditingTestCase({...editingTestCase, vulnerabilityStatus: editingTestCase.vulnerabilityStatus});
                       }
-                    } catch (error) {
-                      console.error('Failed to update vulnerability status:', error);
-                      toast.error('Failed to update vulnerability status');
-                      // Revert on error
-                      setEditingTestCase({...editingTestCase, vulnerabilityStatus: editingTestCase.vulnerabilityStatus});
-                    }
-                  }}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                    editingTestCase.vulnerabilityStatus === 'OPEN'
-                      ? 'bg-red-500 text-white shadow-lg transform scale-105'
-                      : 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/50'
-                  }`}
-                >
-                  🔴 OPEN
-                </button>
-                <button
-                  onClick={async () => {
-                    const newStatus = 'CLOSED';
-                    setEditingTestCase({...editingTestCase, vulnerabilityStatus: newStatus});
-                    try {
-                      const updateData = {
-                        description: document.getElementById('edit-description')?.value || editingTestCase.description || '',
-                        testProcedure: document.getElementById('edit-testProcedure')?.value || editingTestCase.testProcedure || '',
-                        vulnerabilityStatus: newStatus
-                      };
-                      console.log('Updating test case to CLOSED:', updateData);
-                      await vaptReportsAPI.updateTestCase(editingTestCase.id, updateData);
-                      toast.success('Vulnerability status updated to Closed');
-                      // Refresh the editing test case data
-                      const freshTestCases = await fetchTestCases(vaptReport.id);
-                      const updatedTestCase = freshTestCases.find(tc => tc.id === editingTestCase.id);
-                      if (updatedTestCase) {
-                        setEditingTestCase(updatedTestCase);
+                    }}
+                    className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+                      editingTestCase.vulnerabilityStatus === 'OPEN'
+                        ? 'bg-red-500 text-white shadow-lg transform scale-105'
+                        : 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/50'
+                    }`}
+                  >
+                    🔴 OPEN
+                  </button>
+                )}
+                {!isViewOnlyUser && (
+                  <button
+                    onClick={async () => {
+                      const newStatus = 'CLOSED';
+                      setEditingTestCase({...editingTestCase, vulnerabilityStatus: newStatus});
+                      try {
+                        const updateData = {
+                          description: document.getElementById('edit-description')?.value || editingTestCase.description || '',
+                          testProcedure: document.getElementById('edit-testProcedure')?.value || editingTestCase.testProcedure || '',
+                          vulnerabilityStatus: newStatus
+                        };
+                        console.log('Updating test case to CLOSED:', updateData);
+                        await vaptReportsAPI.updateTestCase(editingTestCase.id, updateData);
+                        toast.success('Vulnerability status updated to Closed');
+                        // Refresh the editing test case data
+                        const freshTestCases = await fetchTestCases(vaptReport.id);
+                        const updatedTestCase = freshTestCases.find(tc => tc.id === editingTestCase.id);
+                        if (updatedTestCase) {
+                          setEditingTestCase(updatedTestCase);
+                        }
+                      } catch (error) {
+                        console.error('Failed to update vulnerability status:', error);
+                        toast.error('Failed to update vulnerability status');
+                        // Revert on error
+                        setEditingTestCase({...editingTestCase, vulnerabilityStatus: editingTestCase.vulnerabilityStatus});
                       }
-                    } catch (error) {
-                      console.error('Failed to update vulnerability status:', error);
-                      toast.error('Failed to update vulnerability status');
-                      // Revert on error
-                      setEditingTestCase({...editingTestCase, vulnerabilityStatus: editingTestCase.vulnerabilityStatus});
-                    }
-                  }}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                    editingTestCase.vulnerabilityStatus === 'CLOSED'
-                      ? 'bg-green-500 text-white shadow-lg transform scale-105'
-                      : 'bg-green-500/20 text-green-400 hover:bg-green-500/30 border border-green-500/50'
-                  }`}
-                >
-                  🟢 CLOSED
-                </button>
+                    }}
+                    className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+                      editingTestCase.vulnerabilityStatus === 'CLOSED'
+                        ? 'bg-green-500 text-white shadow-lg transform scale-105'
+                        : 'bg-green-500/20 text-green-400 hover:bg-green-500/30 border border-green-500/50'
+                    }`}
+                  >
+                    🟢 CLOSED
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -1274,12 +1295,14 @@ const VaptReports = () => {
           </div>
 
           <div className="flex justify-end mt-6">
-            <button
-              onClick={handleSaveEditTestCase}
-              className="btn-primary"
-            >
-              Save Changes
-            </button>
+            {!isViewOnlyUser && (
+              <button
+                onClick={handleSaveEditTestCase}
+                className="btn-primary"
+              >
+                Save Changes
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -1545,12 +1568,14 @@ const VaptReports = () => {
                  Previous
                </button>
              )}
-             <button
-               onClick={handleUpdateTestCase}
-               className="btn-secondary"
-             >
-               Save Changes
-             </button>
+             {!isViewOnlyUser && (
+               <button
+                 onClick={handleUpdateTestCase}
+                 className="btn-secondary"
+               >
+                 Save Changes
+               </button>
+             )}
            </div>
            <div className="flex space-x-2">
              {currentTestCaseIndex < selectedTestCases.length - 1 ? (
@@ -1561,12 +1586,14 @@ const VaptReports = () => {
                  Next Test Case
                </button>
              ) : (
-               <button
-                 onClick={handleSubmitAll}
-                 className="btn-primary"
-               >
-                 Submit All & Generate Report
-               </button>
+               !isViewOnlyUser && (
+                 <button
+                   onClick={handleSubmitAll}
+                   className="btn-primary"
+                 >
+                   Submit All & Generate Report
+                 </button>
+               )
              )}
            </div>
          </div>
@@ -1596,7 +1623,7 @@ const VaptReports = () => {
           >
             ← Back to Dashboard
           </button>
-          {canViewOnlyVaptReports && (
+          {isViewOnlyUser && (
             <div className="text-sm text-blue-400 bg-blue-500/10 px-3 py-1 rounded-lg">
               View-Only Access: You can view and download reports for assigned projects only
             </div>
@@ -1750,40 +1777,40 @@ const VaptReports = () => {
         )}
 
         <div className="mt-4 flex space-x-4">
-           {!canViewOnlyVaptReports && (
-             <>
-               <button
-                 onClick={handleInitializeReport}
-                 disabled={loading || !selectedClient || !selectedApplication || selectedTestPlanIds.length === 0}
-                 className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-               >
-                 {loading ? 'Loading...' : isModifyMode ? 'Update Report Configuration' : 'Submit & Start Testing'}
-               </button>
-               {isModifyMode && (
-                 <button
-                   onClick={() => {
-                     setIsModifyMode(false)
-                     setVaptReport(null)
-                     setTestCases([])
-                     setSelectedTestCases([])
-                     setSelectedTestPlanIds([])
-                     setSelectedClient('')
-                     setSelectedApplication('')
-                     setReportGenerated(false)
-                   }}
-                   className="btn-secondary"
-                 >
-                   Start New Report
-                 </button>
-               )}
-             </>
-           )}
-           {canViewOnlyVaptReports && (
-             <div className="text-gray-400 italic">
-               View-only access: You cannot create or modify reports
-             </div>
-           )}
-         </div>
+          {!isViewOnlyUser && (
+            <>
+              <button
+                onClick={handleInitializeReport}
+                disabled={loading || !selectedClient || !selectedApplication || selectedTestPlanIds.length === 0}
+                className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Loading...' : isModifyMode ? 'Update Report Configuration' : 'Submit & Start Testing'}
+              </button>
+              {isModifyMode && (
+                <button
+                  onClick={() => {
+                    setIsModifyMode(false)
+                    setVaptReport(null)
+                    setTestCases([])
+                    setSelectedTestCases([])
+                    setSelectedTestPlanIds([])
+                    setSelectedClient('')
+                    setSelectedApplication('')
+                    setReportGenerated(false)
+                  }}
+                  className="btn-secondary"
+                >
+                  Start New Report
+                </button>
+              )}
+            </>
+          )}
+          {isViewOnlyUser && (
+            <div className="text-gray-400 italic">
+              View-only access: You can only view existing reports
+            </div>
+          )}
+        </div>
         </div>
 
       {/* Vulnerability Summary */}
@@ -1903,7 +1930,7 @@ const VaptReports = () => {
                     <span className="text-gray-400 font-mono text-sm">#{index + 1}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    {!canViewOnlyVaptReports && (
+                    {!isViewOnlyUser && (
                       <button
                         onClick={() => handleEditTestCase(testCase)}
                         className="btn-secondary text-xs px-2 py-1 flex items-center"
@@ -1913,7 +1940,7 @@ const VaptReports = () => {
                         Edit
                       </button>
                     )}
-                    {!canViewOnlyVaptReports && (
+                    {!isViewOnlyUser && (
                       <button
                         onClick={() => {
                           setDeleteTestCaseId(testCase.id)
@@ -1955,7 +1982,7 @@ const VaptReports = () => {
             ))}
           </div>
 
-          {!canViewOnlyVaptReports && (
+          {!isViewOnlyUser && (
             <div className="mt-6 flex space-x-4">
               <button
                 onClick={handleConfigureReport}
@@ -2125,7 +2152,14 @@ const VaptReports = () => {
                         {report.expiryDate && ` | Expires: ${new Date(report.expiryDate).toLocaleDateString()}`}
                       </div>
                     <div className="flex space-x-2">
-                      {!canViewOnlyVaptReports && (
+                      <button
+                        onClick={() => handleViewReport(report.id)}
+                        className="btn-primary flex items-center"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Report
+                      </button>
+                      {!isViewOnlyUser && (
                         <button
                           onClick={() => handleModifyReport(report.id)}
                           className="btn-secondary flex items-center"
@@ -2134,7 +2168,7 @@ const VaptReports = () => {
                           Modify
                         </button>
                       )}
-                      {!canViewOnlyVaptReports && (
+                      {!isViewOnlyUser && (
                         <button
                           onClick={() => {
                             setDeleteReportId(report.id)
@@ -2146,11 +2180,6 @@ const VaptReports = () => {
                           <Trash2 className="w-4 h-4 mr-2" />
                           Delete
                         </button>
-                      )}
-                      {canViewOnlyVaptReports && (
-                        <div className="text-gray-400 text-sm italic">
-                          View-only access
-                        </div>
                       )}
                     </div>
                   </div>

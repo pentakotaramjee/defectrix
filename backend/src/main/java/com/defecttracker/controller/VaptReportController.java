@@ -1,7 +1,7 @@
 package com.defecttracker.controller;
 
 import com.defecttracker.entity.*;
-import com.defecttracker.repository.UserRepository;
+import com.defecttracker.service.AuthService;
 import com.defecttracker.service.VaptReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -33,8 +33,9 @@ public class VaptReportController {
     @Autowired
     private VaptReportService vaptReportService;
 
+
     @Autowired
-    private UserRepository userRepository;
+    private AuthService authService;
 
 
     @PostMapping("/initialize")
@@ -191,8 +192,16 @@ public class VaptReportController {
     }
 
     @PutMapping("/test-cases/{testCaseId}")
-    public ResponseEntity<VaptTestCase> updateVaptTestCase(@PathVariable Long testCaseId, @RequestBody Map<String, Object> request) {
+    public ResponseEntity<Object> updateVaptTestCase(@PathVariable Long testCaseId, @RequestBody Map<String, Object> request) {
         try {
+            // Check user permissions - only ADMIN can modify test cases
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied. You do not have permission to modify test cases.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             // Check if report is expired before allowing updates
             VaptTestCase existingTestCase = vaptReportService.getVaptTestCaseRepository().findById(testCaseId)
                     .orElseThrow(() -> new RuntimeException("VAPT test case not found"));
@@ -254,7 +263,13 @@ public class VaptReportController {
     }
 
     @PostMapping("/test-cases/{testCaseId}/pocs")
-    public ResponseEntity<VaptPoc> uploadPoc(@PathVariable Long testCaseId, @RequestParam(value = "file", required = false) MultipartFile file, @RequestParam(value = "description", required = false) String description) throws IOException {
+    public ResponseEntity<Object> uploadPoc(@PathVariable Long testCaseId, @RequestParam(value = "file", required = false) MultipartFile file, @RequestParam(value = "description", required = false) String description) throws IOException {
+        // Check user permissions - only ADMIN can upload POCs
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+            return ResponseEntity.status(403).build();
+        }
+
         String fileName = null;
         String relativePath = null;
 
@@ -289,31 +304,70 @@ public class VaptReportController {
     }
 
     @PutMapping("/pocs/{pocId}")
-    public ResponseEntity<VaptPoc> updatePoc(@PathVariable Long pocId, @RequestBody Map<String, String> request) {
-        String description = request.get("description");
+    public ResponseEntity<Object> updatePoc(@PathVariable Long pocId, @RequestBody Map<String, String> request) {
+        // Check user permissions - only ADMIN can update POCs
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Access denied. You do not have permission to update POCs.");
+            return ResponseEntity.status(403).body(errorResponse);
+        }
 
-        // Admin user is the only user, no need to pass currentUser
-        VaptPoc updatedPoc = vaptReportService.updatePoc(pocId, description, null);
+        String description = request.get("description");
+        VaptPoc updatedPoc = vaptReportService.updatePoc(pocId, description, currentUser);
 
         return ResponseEntity.ok(updatedPoc);
     }
 
     @GetMapping("/test-cases/{testCaseId}/pocs")
     public ResponseEntity<List<VaptPoc>> getPocs(@PathVariable Long testCaseId) {
+        // Check permissions for MANAGER/DEVELOPER access
+        User currentUser = authService.getCurrentUser();
+        if (currentUser != null && currentUser.getRole() != User.Role.ADMIN) {
+            if (!currentUser.getCanViewOnlyVaptReports()) {
+                return ResponseEntity.status(403).build();
+            }
+            // Check if user has access to this test case's report application
+            VaptTestCase testCase = vaptReportService.getVaptTestCaseRepository().findById(testCaseId).orElse(null);
+            if (testCase != null) {
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                if (!accessibleApplicationIds.contains(testCase.getVaptReport().getApplication().getId())) {
+                    return ResponseEntity.status(403).build();
+                }
+            }
+        }
+
         List<VaptPoc> pocs = vaptReportService.getPocs(testCaseId);
         return ResponseEntity.ok(pocs);
     }
 
     @DeleteMapping("/pocs/{pocId}")
-    public ResponseEntity<Void> deletePoc(@PathVariable Long pocId) {
-        // Admin user is the only user, no need to pass currentUser
-        vaptReportService.deletePoc(pocId, null);
+    public ResponseEntity<Object> deletePoc(@PathVariable Long pocId) {
+        // Check user permissions - only ADMIN can delete POCs
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Access denied. You do not have permission to delete POCs.");
+            return ResponseEntity.status(403).body(errorResponse);
+        }
+
+        vaptReportService.deletePoc(pocId, currentUser);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/test-cases/{testCaseId}")
-    public ResponseEntity<Void> deleteTestCase(@PathVariable Long testCaseId) {
+    public ResponseEntity<?> deleteTestCase(@PathVariable Long testCaseId) {
         try {
+            // Check user permissions - only ADMIN can delete test cases
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied. You do not have permission to delete test cases.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             // Check if report is expired before allowing deletion
             VaptTestCase existingTestCase = vaptReportService.getVaptTestCaseRepository().findById(testCaseId)
                     .orElseThrow(() -> new RuntimeException("VAPT test case not found"));
@@ -322,8 +376,7 @@ public class VaptReportController {
                 throw new RuntimeException("Cannot delete test case: Report has expired");
             }
 
-            // Admin user is the only user, no need to pass currentUser
-            vaptReportService.deleteTestCase(testCaseId, null);
+            vaptReportService.deleteTestCase(testCaseId, currentUser);
             return ResponseEntity.noContent().build();
         } catch (Exception e) {
             System.err.println("Error deleting VAPT test case " + testCaseId + ": " + e.getMessage());
@@ -335,6 +388,14 @@ public class VaptReportController {
     @PostMapping("/{reportId}/generate")
     public ResponseEntity<Map<String, String>> generateReport(@PathVariable Long reportId) {
         try {
+            // Check user permissions - only ADMIN can generate reports
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("message", "Access denied. You do not have permission to generate reports.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             System.out.println("Starting report generation for report ID: " + reportId);
 
             // Check if report exists
@@ -414,6 +475,32 @@ public class VaptReportController {
     @GetMapping("/download/{reportId}/docx")
     public ResponseEntity<Resource> downloadDocxReport(@PathVariable Long reportId) {
         try {
+            // Check permissions
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null) {
+                return ResponseEntity.status(401).build();
+            }
+
+            // Check if user can download reports
+            if (!currentUser.getCanDownloadReports()) {
+                return ResponseEntity.status(403).build();
+            }
+
+            // Check if report's application is accessible
+            VaptReport report = vaptReportService.getVaptReportById(reportId).orElse(null);
+            if (report == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                if (!accessibleApplicationIds.contains(report.getApplication().getId())) {
+                    return ResponseEntity.status(403).build();
+                }
+            }
+
             String reportsDir = System.getProperty("user.dir") + "/reports/";
             String fileName = "vapt-report-" + reportId + ".docx";
             Path filePath = Paths.get(reportsDir, fileName);
@@ -435,6 +522,32 @@ public class VaptReportController {
     @GetMapping("/download/{reportId}/pdf")
     public ResponseEntity<Resource> downloadPdfReport(@PathVariable Long reportId) {
         try {
+            // Check permissions
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null) {
+                return ResponseEntity.status(401).build();
+            }
+
+            // Check if user can download reports
+            if (!currentUser.getCanDownloadReports()) {
+                return ResponseEntity.status(403).build();
+            }
+
+            // Check if report's application is accessible
+            VaptReport report = vaptReportService.getVaptReportById(reportId).orElse(null);
+            if (report == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                if (!accessibleApplicationIds.contains(report.getApplication().getId())) {
+                    return ResponseEntity.status(403).build();
+                }
+            }
+
             String reportsDir = System.getProperty("user.dir") + "/reports/";
             String fileName = "vapt-report-" + reportId + ".pdf";
             Path filePath = Paths.get(reportsDir, fileName);
@@ -476,9 +589,34 @@ public class VaptReportController {
     @GetMapping("/download/{reportId}/html")
     public ResponseEntity<String> downloadHtmlReport(@PathVariable Long reportId) {
         try {
-            // Get report details for filename
+            // Check permissions
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null) {
+                return ResponseEntity.status(401).build();
+            }
+
+            // Check if user can download reports (for MANAGER/DEVELOPER, they can only view, not download)
+            if (currentUser.getRole() != User.Role.ADMIN && !currentUser.getCanDownloadReports()) {
+                return ResponseEntity.status(403).build();
+            }
+
+            // Get report details for filename and access check
             VaptReport report = vaptReportService.getVaptReportById(reportId)
                     .orElseThrow(() -> new RuntimeException("VAPT report not found"));
+
+            // Check if report's application is accessible
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                // MANAGER and DEVELOPER roles need canViewOnlyVaptReports permission
+                if (!currentUser.getCanViewOnlyVaptReports()) {
+                    return ResponseEntity.status(403).build();
+                }
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                if (!accessibleApplicationIds.contains(report.getApplication().getId())) {
+                    return ResponseEntity.status(403).build();
+                }
+            }
 
             String reportsDir = System.getProperty("user.dir") + "/reports/";
             String fileName = "vapt-report-" + reportId + ".html";
@@ -527,6 +665,31 @@ public class VaptReportController {
     @GetMapping("/view/{reportId}/html")
     public ResponseEntity<String> viewHtmlReport(@PathVariable Long reportId) {
         try {
+            // Check permissions
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null) {
+                return ResponseEntity.status(401).build();
+            }
+
+            // Check if user can access this report's application
+            VaptReport report = vaptReportService.getVaptReportById(reportId).orElse(null);
+            if (report == null) {
+                return ResponseEntity.notFound().build();
+            }
+
+            if (currentUser.getRole() != User.Role.ADMIN) {
+                // MANAGER and DEVELOPER roles need canViewOnlyVaptReports permission
+                if (!currentUser.getCanViewOnlyVaptReports()) {
+                    return ResponseEntity.status(403).build();
+                }
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+                if (!accessibleApplicationIds.contains(report.getApplication().getId())) {
+                    return ResponseEntity.status(403).build();
+                }
+            }
+
             String reportsDir = System.getProperty("user.dir") + "/reports/";
             String fileName = "vapt-report-" + reportId + ".html";
             Path filePath = Paths.get(reportsDir, fileName);
@@ -559,8 +722,28 @@ public class VaptReportController {
 
     @GetMapping("/{reportId}")
     public ResponseEntity<Map<String, Object>> getVaptReport(@PathVariable Long reportId) {
+        // Check permissions
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+
         VaptReport report = vaptReportService.getVaptReportById(reportId)
                 .orElseThrow(() -> new RuntimeException("VAPT report not found"));
+
+        // Check if user can access this report's application
+        if (currentUser.getRole() != User.Role.ADMIN) {
+            // MANAGER and DEVELOPER roles need canViewOnlyVaptReports permission
+            if (!currentUser.getCanViewOnlyVaptReports()) {
+                return ResponseEntity.status(403).build();
+            }
+            List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                    .map(Application::getId)
+                    .collect(java.util.stream.Collectors.toList());
+            if (!accessibleApplicationIds.contains(report.getApplication().getId())) {
+                return ResponseEntity.status(403).build();
+            }
+        }
 
         boolean isExpired = vaptReportService.isReportExpired(report);
 
@@ -629,8 +812,16 @@ public class VaptReportController {
     }
 
     @PutMapping("/{reportId}/config")
-    public ResponseEntity<VaptReport> updateReportConfig(@PathVariable Long reportId, @RequestBody Map<String, Object> config) {
+    public ResponseEntity<Object> updateReportConfig(@PathVariable Long reportId, @RequestBody Map<String, Object> config) {
         try {
+            // Check user permissions - only ADMIN can update report config
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied. You do not have permission to update report configuration.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             // Check if report is expired before allowing config updates
             if (vaptReportService.isReportExpired(reportId)) {
                 throw new RuntimeException("Cannot update report configuration: Report has expired");
@@ -652,6 +843,14 @@ public class VaptReportController {
     @PostMapping("/{reportId}/add-test-cases")
     public ResponseEntity<Map<String, Object>> addTestCasesToReport(@PathVariable Long reportId, @RequestBody Map<String, Object> request) {
         try {
+            // Check user permissions - only ADMIN can add test cases
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, Object> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied. You do not have permission to add test cases.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             // Check if report is expired before allowing additions
             if (vaptReportService.isReportExpired(reportId)) {
                 throw new RuntimeException("Cannot add test cases: Report has expired");
@@ -728,6 +927,16 @@ public class VaptReportController {
         try {
             System.out.println("Getting report for modification: " + reportId);
 
+            // Check permissions for MANAGER/DEVELOPER access
+            User currentUser = authService.getCurrentUser();
+            if (currentUser != null && currentUser.getRole() != User.Role.ADMIN) {
+                if (!currentUser.getCanViewOnlyVaptReports()) {
+                    Map<String, Object> errorResponse = new HashMap<>();
+                    errorResponse.put("error", "Access denied. You do not have permission to view reports.");
+                    return ResponseEntity.status(403).body(errorResponse);
+                }
+            }
+
             VaptReport report = vaptReportService.getVaptReportById(reportId)
                     .orElseThrow(() -> new RuntimeException("VAPT report not found"));
 
@@ -770,6 +979,14 @@ public class VaptReportController {
     @PostMapping("/{reportId}/delete")
     public ResponseEntity<?> deleteVaptReport(@PathVariable Long reportId, @RequestBody Map<String, String> request) {
         try {
+            // Check user permissions - only ADMIN can delete reports
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied. You do not have permission to delete reports.");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             String adminPassword = request.get("adminPassword");
             if (adminPassword == null || adminPassword.trim().isEmpty()) {
                 Map<String, String> errorResponse = new HashMap<>();
@@ -777,43 +994,8 @@ public class VaptReportController {
                 return ResponseEntity.badRequest().body(errorResponse);
             }
 
-            // Get current authenticated user
-            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication == null || !authentication.isAuthenticated()) {
-                Map<String, String> errorResponse = new HashMap<>();
-                errorResponse.put("error", "User not authenticated");
-                return ResponseEntity.status(401).body(errorResponse);
-            }
-
-            String username = authentication.getName();
-
-            // Check if user has ADMIN role - handle both hardcoded and database users
-            boolean isAdmin = false;
-            boolean isValidPassword = false;
-
-            // Check hardcoded admin users
-            if ("admin".equals(username)) {
-                isAdmin = true;
-                isValidPassword = "admin".equals(adminPassword);
-            } else if ("ramjee".equals(username)) {
-                isAdmin = true;
-                isValidPassword = "password".equals(adminPassword);
-            } else {
-                // Check database users
-                Optional<User> userOptional = userRepository.findByUsername(username);
-                if (userOptional.isPresent()) {
-                    User currentUser = userOptional.get();
-                    isAdmin = currentUser.getRole() == User.Role.ADMIN;
-                    isValidPassword = adminPassword.equals(currentUser.getPasswordHash());
-                }
-            }
-
-            if (!isAdmin) {
-                Map<String, String> errorResponse = new HashMap<>();
-                errorResponse.put("error", "Admin privileges required");
-                return ResponseEntity.status(403).body(errorResponse);
-            }
-
+            // Validate password
+            boolean isValidPassword = adminPassword.equals(currentUser.getPasswordHash());
             if (!isValidPassword) {
                 Map<String, String> errorResponse = new HashMap<>();
                 errorResponse.put("error", "Invalid password");
@@ -930,10 +1112,7 @@ public class VaptReportController {
             @RequestParam(required = false) Long applicationId) {
         try {
             // Get current user for permission checks
-            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            String username = authentication.getName();
-            Optional<User> userOptional = userRepository.findByUsername(username);
-            User currentUser = userOptional.orElse(null);
+            User currentUser = authService.getCurrentUser();
 
             List<VaptReport> reports;
 
@@ -948,22 +1127,19 @@ public class VaptReportController {
                 reports = vaptReportService.getVaptReportRepository().findAll();
             }
 
-            // Apply permission-based filtering for view-only users
-            if (currentUser != null && !currentUser.getCanAccessVaptReports() && currentUser.getCanViewOnlyVaptReports()) {
-                // View-only users can only see reports for clients and applications they have access to
-                List<Long> accessibleClientIds = currentUser.getAccessibleClients().stream()
-                        .map(Client::getId)
-                        .collect(java.util.stream.Collectors.toList());
+            // Apply permission-based filtering for non-admin users
+            if (currentUser != null && currentUser.getRole() != User.Role.ADMIN) {
+                // MANAGER and DEVELOPER roles need canViewOnlyVaptReports permission
+                if (!currentUser.getCanViewOnlyVaptReports()) {
+                    return ResponseEntity.status(403).build();
+                }
+                // Non-admin users can only see reports for applications they have access to
                 List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
                         .map(Application::getId)
                         .collect(java.util.stream.Collectors.toList());
 
                 reports = reports.stream()
-                        .filter(report -> {
-                            boolean hasClientAccess = accessibleClientIds.contains(report.getClient().getId());
-                            boolean hasApplicationAccess = accessibleApplicationIds.contains(report.getApplication().getId());
-                            return hasClientAccess && hasApplicationAccess;
-                        })
+                        .filter(report -> accessibleApplicationIds.contains(report.getApplication().getId()))
                         .collect(java.util.stream.Collectors.toList());
             }
 
@@ -998,9 +1174,28 @@ public class VaptReportController {
         try {
             System.out.println("Fetching all vulnerabilities (all test cases)...");
 
+            // Check permissions for MANAGER/DEVELOPER access
+            User currentUser = authService.getCurrentUser();
+            if (currentUser != null && currentUser.getRole() != User.Role.ADMIN) {
+                if (!currentUser.getCanViewOnlyVaptReports()) {
+                    return ResponseEntity.ok(new java.util.ArrayList<>());
+                }
+            }
+
             // Get all VAPT reports and their test cases - return ALL test cases, not just failed ones
             List<VaptReport> reports = vaptReportService.getVaptReportRepository().findAll();
             List<VaptTestCase> allTestCases = new java.util.ArrayList<>();
+
+            // Filter reports based on user access for non-admin users
+            if (currentUser != null && currentUser.getRole() != User.Role.ADMIN) {
+                List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                        .map(Application::getId)
+                        .collect(java.util.stream.Collectors.toList());
+
+                reports = reports.stream()
+                        .filter(report -> accessibleApplicationIds.contains(report.getApplication().getId()))
+                        .collect(java.util.stream.Collectors.toList());
+            }
 
             for (VaptReport report : reports) {
                 List<VaptTestCase> testCases = vaptReportService.getVaptTestCases(report.getId());

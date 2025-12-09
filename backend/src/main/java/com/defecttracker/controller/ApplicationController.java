@@ -4,6 +4,7 @@ import com.defecttracker.entity.Application;
 import com.defecttracker.entity.User;
 import com.defecttracker.repository.UserRepository;
 import com.defecttracker.service.ApplicationService;
+import com.defecttracker.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +30,9 @@ public class ApplicationController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private AuthService authService;
+
     @PostMapping
     public ResponseEntity<Application> createApplication(@RequestBody Application application) {
         Application createdApplication = applicationService.createApplication(application);
@@ -49,31 +53,27 @@ public class ApplicationController {
 
     @GetMapping
     public ResponseEntity<List<Application>> getAllApplications() {
+        // Check if current user has access to applications
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        // Only allow access if user can access applications tab
+        if (!currentUser.getCanAccessApplications()) {
+            return ResponseEntity.status(403).build();
+        }
+
         List<Application> applications = applicationService.getAllApplications();
 
-        // Get current user for permission filtering
-        try {
-            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null && authentication.isAuthenticated()) {
-                String username = authentication.getName();
-                Optional<User> userOptional = userRepository.findByUsername(username);
-                if (userOptional.isPresent()) {
-                    User currentUser = userOptional.get();
-
-                    // For view-only VAPT reports users, filter to only accessible applications
-                    if (!currentUser.getCanAccessApplications() && currentUser.getCanViewOnlyVaptReports()) {
-                        List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
-                                .map(Application::getId)
-                                .collect(Collectors.toList());
-                        applications = applications.stream()
-                                .filter(application -> accessibleApplicationIds.contains(application.getId()))
-                                .collect(Collectors.toList());
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // If user authentication fails, return all applications (fallback for admin)
-            System.out.println("Could not get current user for application filtering: " + e.getMessage());
+        // Filter to only accessible applications for non-admin users
+        if (currentUser.getRole() != User.Role.ADMIN) {
+            List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                    .map(Application::getId)
+                    .collect(Collectors.toList());
+            applications = applications.stream()
+                    .filter(app -> accessibleApplicationIds.contains(app.getId()))
+                    .collect(Collectors.toList());
         }
 
         return ResponseEntity.ok(applications);
@@ -93,29 +93,17 @@ public class ApplicationController {
         List<Application> applications = applicationService.getApplicationsByClient(clientId);
 
         // Get current user for permission filtering
-        try {
-            org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-            if (authentication != null && authentication.isAuthenticated()) {
-                String username = authentication.getName();
-                Optional<User> userOptional = userRepository.findByUsername(username);
-                if (userOptional.isPresent()) {
-                    User currentUser = userOptional.get();
-
-                    // For view-only VAPT reports users, filter to only accessible applications
-                    if (!currentUser.getCanAccessApplications() && currentUser.getCanViewOnlyVaptReports()) {
-                        List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
-                                .map(Application::getId)
-                                .collect(Collectors.toList());
-                        applications = applications.stream()
-                                .filter(application -> accessibleApplicationIds.contains(application.getId()))
-                                .collect(Collectors.toList());
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // If user authentication fails, return all applications (fallback for admin)
-            System.out.println("Could not get current user for application filtering: " + e.getMessage());
+        User currentUser = authService.getCurrentUser();
+        if (currentUser != null && currentUser.getRole() == User.Role.DEVELOPER) {
+            // Developers can only see applications they have access to (for VAPT reports)
+            List<Long> accessibleApplicationIds = currentUser.getAccessibleApplications().stream()
+                    .map(Application::getId)
+                    .collect(Collectors.toList());
+            applications = applications.stream()
+                    .filter(application -> accessibleApplicationIds.contains(application.getId()))
+                    .collect(Collectors.toList());
         }
+        // Managers and Admins can see all applications
 
         return ResponseEntity.ok(applications);
     }

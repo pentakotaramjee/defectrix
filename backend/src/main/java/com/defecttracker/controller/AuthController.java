@@ -44,6 +44,14 @@ public class AuthController {
     public ResponseEntity<?> register(@RequestBody Map<String, String> userData) {
         logger.info("AuthController.register() called with username: {}", userData.get("username"));
         try {
+            // Check if current user has permission to register users (only ADMIN)
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || currentUser.getRole() != User.Role.ADMIN) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Only administrators can register new users");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             String username = userData.get("username");
             String email = userData.get("email");
             String password = userData.get("password");
@@ -188,16 +196,16 @@ public class AuthController {
                         user.setCanAccessDefects(true);
                         user.setCanAccessUserManagement(true);
                     } else if (user.getRole() == User.Role.MANAGER) {
-                        user.setCanViewClients(true);
-                        user.setCanDownloadClientReports(true);
-                        user.setCanPrepareReports(true);
-                        user.setCanEditReports(true);
+                        user.setCanViewClients(false);
+                        user.setCanDownloadClientReports(false);
+                        user.setCanPrepareReports(false);
+                        user.setCanEditReports(false);
                         user.setCanDownloadReports(true);
-                        user.setCanAddClientApplications(true);
-                        user.setCanAccessClients(true);
+                        user.setCanAddClientApplications(false);
+                        user.setCanAccessClients(false);
                         user.setCanAccessApplications(true);
-                        user.setCanAccessTestPlans(true);
-                        user.setCanAccessVaptReports(true);
+                        user.setCanAccessTestPlans(false);
+                        user.setCanAccessVaptReports(true); // Tab access for view-only
                         user.setCanViewOnlyVaptReports(true);
                         user.setCanAccessDefects(true);
                         user.setCanAccessUserManagement(false);
@@ -208,8 +216,8 @@ public class AuthController {
                         user.setCanEditReports(false);
                         user.setCanDownloadReports(false);
                         user.setCanAddClientApplications(false);
-                        user.setCanAccessClients(true); // To see assigned clients
-                        user.setCanAccessApplications(true); // To see assigned projects
+                        user.setCanAccessClients(false);
+                        user.setCanAccessApplications(false);
                         user.setCanAccessTestPlans(false);
                         user.setCanAccessVaptReports(false);
                         user.setCanViewOnlyVaptReports(true); // Only VAPT reports view-only

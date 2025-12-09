@@ -40,8 +40,8 @@ public class SecurityConfig {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and()
             .authorizeRequests()
-                .antMatchers("/api/vapt-reports/*/delete").permitAll() // Allow for testing
-                .antMatchers("/api/vapt-reports/*").permitAll()
+                .antMatchers("/api/auth/**").permitAll() // Allow login/register
+                .antMatchers("/api/**").authenticated() // Require authentication for all API endpoints
                 .anyRequest().permitAll()
             .and()
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

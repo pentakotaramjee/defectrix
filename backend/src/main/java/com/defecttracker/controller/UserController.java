@@ -6,6 +6,7 @@ import com.defecttracker.entity.Application;
 import com.defecttracker.repository.UserRepository;
 import com.defecttracker.repository.ClientRepository;
 import com.defecttracker.repository.ApplicationRepository;
+import com.defecttracker.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,9 +31,20 @@ public class UserController {
     @Autowired
     private ApplicationRepository applicationRepository;
 
+    @Autowired
+    private AuthService authService;
+
     @GetMapping
     public ResponseEntity<?> getAllUsers() {
         try {
+            // Check if current user has access to user management
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || !currentUser.getCanAccessUserManagement()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             List<User> users = userRepository.findAll();
             List<Map<String, Object>> userMaps = users.stream().map(user -> {
                 Map<String, Object> userMap = new HashMap<>();
@@ -150,6 +162,14 @@ public class UserController {
     @PutMapping("/{id}/permissions")
     public ResponseEntity<?> updateUserPermissions(@PathVariable Long id, @RequestBody Map<String, Object> permissionsData) {
         try {
+            // Check if current user has access to user management
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || !currentUser.getCanAccessUserManagement()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             Optional<User> userOptional = userRepository.findById(id);
             if (userOptional.isPresent()) {
                 User user = userOptional.get();
@@ -235,6 +255,14 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteUser(@PathVariable Long id) {
         try {
+            // Check if current user has access to user management
+            User currentUser = authService.getCurrentUser();
+            if (currentUser == null || !currentUser.getCanAccessUserManagement()) {
+                Map<String, String> errorResponse = new HashMap<>();
+                errorResponse.put("error", "Access denied");
+                return ResponseEntity.status(403).body(errorResponse);
+            }
+
             Optional<User> userOptional = userRepository.findById(id);
             if (userOptional.isPresent()) {
                 userRepository.deleteById(id);

@@ -158,33 +158,33 @@ public class User {
                 this.canAccessUserManagement = true;
                 break;
             case MANAGER:
-                // Manager has most permissions except user management
-                this.canViewClients = true;
-                this.canDownloadClientReports = true;
-                this.canPrepareReports = true;
-                this.canEditReports = true;
-                this.canDownloadReports = true;
-                this.canAddClientApplications = true;
-                this.canAccessClients = true;
+                // Manager has view-only access to VAPT Reports for assigned projects, plus access to Defects and Applications
+                this.canViewClients = false;
+                this.canDownloadClientReports = false;
+                this.canPrepareReports = false;
+                this.canEditReports = false;
+                this.canDownloadReports = false; // View-only, no downloads
+                this.canAddClientApplications = false;
+                this.canAccessClients = false;
                 this.canAccessApplications = true;
-                this.canAccessTestPlans = true;
-                this.canAccessVaptReports = true;
-                this.canViewOnlyVaptReports = true;
+                this.canAccessTestPlans = false;
+                this.canAccessVaptReports = true; // Tab access for view-only
+                this.canViewOnlyVaptReports = true; // View-only access
                 this.canAccessDefects = true;
                 this.canAccessUserManagement = false;
                 break;
             case DEVELOPER:
-                // Developer has limited view-only access
+                // Developer has view-only access to VAPT Reports for assigned projects
                 this.canViewClients = false;
                 this.canDownloadClientReports = false;
                 this.canPrepareReports = false;
                 this.canEditReports = false;
                 this.canDownloadReports = false;
                 this.canAddClientApplications = false;
-                this.canAccessClients = true; // To see assigned clients
-                this.canAccessApplications = true; // To see assigned projects
+                this.canAccessClients = false;
+                this.canAccessApplications = false;
                 this.canAccessTestPlans = false;
-                this.canAccessVaptReports = false;
+                this.canAccessVaptReports = true; // Tab access for view-only
                 this.canViewOnlyVaptReports = true; // Only VAPT reports view-only
                 this.canAccessDefects = false;
                 this.canAccessUserManagement = false;

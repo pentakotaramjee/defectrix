@@ -1,8 +1,10 @@
 package com.defecttracker.controller;
 
 import com.defecttracker.entity.TestPlan;
+import com.defecttracker.entity.User;
 import com.defecttracker.entity.VaptTestCase;
 import com.defecttracker.repository.VaptTestCaseRepository;
+import com.defecttracker.service.AuthService;
 import com.defecttracker.service.TestPlanService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -26,14 +28,29 @@ public class TestPlanController {
     @Autowired
     private VaptTestCaseRepository vaptTestCaseRepository;
 
+    @Autowired
+    private AuthService authService;
+
     @PostMapping
     public ResponseEntity<TestPlan> createTestPlan(@RequestBody TestPlan testPlan) {
+        // Check if current user has access to test plans
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || !currentUser.getCanAccessTestPlans()) {
+            return ResponseEntity.status(403).build();
+        }
+
         TestPlan createdTestPlan = testPlanService.createTestPlan(testPlan);
         return ResponseEntity.ok(createdTestPlan);
     }
 
     @GetMapping
     public ResponseEntity<List<TestPlan>> getAllTestPlans() {
+        // Check if current user has access to test plans tab
+        User currentUser = authService.getCurrentUser();
+        if (currentUser == null || !currentUser.getCanAccessTestPlans()) {
+            return ResponseEntity.status(403).build();
+        }
+
         List<TestPlan> testPlans = testPlanService.getAllTestPlans();
         return ResponseEntity.ok(testPlans);
     }
